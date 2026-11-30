@@ -1,3 +1,4 @@
+import { NEW_EXERCISE_DEFAULTS } from '../data/templates'
 import type { DayLog, ExerciseLog, SetEntry } from '../domain/types'
 
 export type DayAction =
@@ -10,6 +11,10 @@ export type DayAction =
     }
   | { type: 'addSet'; exerciseId: string }
   | { type: 'removeSet'; exerciseId: string }
+  // The caller creates the id, which keeps the reducer pure.
+  | { type: 'addExercise'; exerciseId: string; name: string }
+  | { type: 'removeExercise'; exerciseId: string }
+  | { type: 'renameExercise'; exerciseId: string; name: string }
 
 /**
  * Applies `change` to one exercise. Returns the same day object when nothing
@@ -62,5 +67,36 @@ export function dayReducer(day: DayLog, action: DayAction): DayLog {
           ? { ...exercise, sets: exercise.sets.slice(0, -1) }
           : exercise,
       )
+
+    case 'addExercise': {
+      const name = action.name.trim()
+      if (name === '') return day
+      const exercise: ExerciseLog = {
+        id: action.exerciseId,
+        name,
+        target: NEW_EXERCISE_DEFAULTS.target,
+        sets: Array.from({ length: NEW_EXERCISE_DEFAULTS.sets }, () => ({
+          w: null,
+          r: null,
+        })),
+      }
+      return { ...day, exercises: [...day.exercises, exercise] }
+    }
+
+    case 'removeExercise': {
+      const exercises = day.exercises.filter((e) => e.id !== action.exerciseId)
+      return exercises.length === day.exercises.length
+        ? day
+        : { ...day, exercises }
+    }
+
+    case 'renameExercise':
+      return updateExercise(day, action.exerciseId, (exercise) => {
+        const name = action.name.trim()
+        // An empty name keeps the old one.
+        return name === '' || name === exercise.name
+          ? exercise
+          : { ...exercise, name }
+      })
   }
 }

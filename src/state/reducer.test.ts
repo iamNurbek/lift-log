@@ -111,3 +111,81 @@ describe('dayReducer set edits', () => {
     expect(dayReducer(day, action)).toBe(day)
   })
 })
+
+describe('dayReducer exercise edits', () => {
+  it('adds an exercise at the end with 3 empty sets', () => {
+    const result = dayReducer(day, {
+      type: 'addExercise',
+      exerciseId: 'face-pull',
+      name: '  Face pull ',
+    })
+
+    expect(result.exercises).toHaveLength(3)
+    expect(result.exercises.at(-1)).toEqual({
+      id: 'face-pull',
+      name: 'Face pull',
+      target: '8–12',
+      sets: Array.from({ length: 3 }, () => ({ w: null, r: null })),
+    })
+  })
+
+  it('removes only the targeted exercise', () => {
+    const result = dayReducer(day, {
+      type: 'removeExercise',
+      exerciseId: 'press',
+    })
+
+    expect(result.exercises).toEqual([day.exercises[1]])
+  })
+
+  it('renames an exercise and keeps its sets', () => {
+    const result = dayReducer(day, {
+      type: 'renameExercise',
+      exerciseId: 'press',
+      name: ' Incline machine press ',
+    })
+
+    expect(result.exercises[0]).toEqual({
+      ...day.exercises[0],
+      name: 'Incline machine press',
+    })
+  })
+
+  it('does not mutate the day it was given', () => {
+    const before = structuredClone(day)
+    dayReducer(day, { type: 'addExercise', exerciseId: 'x', name: 'Dips' })
+    dayReducer(day, { type: 'removeExercise', exerciseId: 'press' })
+    dayReducer(day, {
+      type: 'renameExercise',
+      exerciseId: 'press',
+      name: 'Dips',
+    })
+
+    expect(day).toEqual(before)
+  })
+
+  it.each<[string, DayAction]>([
+    [
+      'adding a blank name',
+      { type: 'addExercise', exerciseId: 'x', name: '   ' },
+    ],
+    [
+      'removing an unknown exercise',
+      { type: 'removeExercise', exerciseId: 'nope' },
+    ],
+    [
+      'renaming to a blank name',
+      { type: 'renameExercise', exerciseId: 'press', name: ' ' },
+    ],
+    [
+      'renaming to the same name',
+      {
+        type: 'renameExercise',
+        exerciseId: 'press',
+        name: 'Incline DB press ',
+      },
+    ],
+  ])('returns the same day when %s', (_, action) => {
+    expect(dayReducer(day, action)).toBe(day)
+  })
+})
