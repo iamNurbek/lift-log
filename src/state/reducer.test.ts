@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { makeDay } from '../domain/factory'
+import { loggedSets, makeDay } from '../domain/factory'
 import type { DayLog } from '../domain/types'
 import { dayReducer, type DayAction } from './reducer'
 
@@ -206,6 +206,16 @@ describe('dayReducer session, cardio and notes', () => {
     expect(result.exercises).toBe(fresh.exercises)
     expect(result.notes).toBe('Left shoulder tight')
     expect(result.cardio).toEqual({ kind: 'Run', min: 20, dist: 2 })
+  })
+
+  it('drops typed sets when the session changes, so the screen must confirm first', () => {
+    const result = dayReducer(day, {
+      type: 'switchSession',
+      fresh: makeDay(day.date, 'legs'),
+    })
+
+    expect(loggedSets(day)).toBeGreaterThan(0)
+    expect(loggedSets(result)).toBe(0)
   })
 
   it('gives a cardio session an empty cardio block when the day had none', () => {
