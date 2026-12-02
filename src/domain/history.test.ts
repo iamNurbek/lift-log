@@ -38,6 +38,13 @@ describe('lastFor', () => {
     expect(lastFor(days, 'Lat pulldown', '2026-11-23')?.date).toBe('2026-11-16')
   })
 
+  it('finds the latest day whatever order the days were saved in', () => {
+    const shuffled = Object.fromEntries(Object.entries(days).reverse())
+    expect(lastFor(shuffled, 'Lat pulldown', '2026-12-01')?.date).toBe(
+      '2026-11-30',
+    )
+  })
+
   it('skips days where the exercise has no logged sets', () => {
     expect(lastFor(days, 'Lat pulldown', '2026-11-21')?.date).toBe('2026-11-16')
   })
