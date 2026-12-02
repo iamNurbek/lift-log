@@ -8,14 +8,25 @@ describe('parseNumber', () => {
     ['8', 8],
     ['  135 ', 135],
     ['0', 0],
+    ['.5', 0.5],
+    ['5.', 5],
   ])('parses %j as %d', (input, expected) => {
     expect(parseNumber(input)).toBe(expected)
   })
 
-  it.each(['', '   ', 'abc', '7 2', '1,2,3', 'Infinity', '-5'])(
-    'returns null for %j',
-    (input) => {
-      expect(parseNumber(input)).toBeNull()
-    },
-  )
+  it.each([
+    '',
+    '   ',
+    'abc',
+    '7 2',
+    '1,2,3',
+    'Infinity',
+    '-5',
+    '-0',
+    '0x10',
+    '1e3',
+    '.',
+  ])('returns null for %j', (input) => {
+    expect(parseNumber(input)).toBeNull()
+  })
 })
