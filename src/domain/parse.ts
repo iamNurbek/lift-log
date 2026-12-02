@@ -6,5 +6,8 @@
  */
 export function parseNumber(input: string): number | null {
   const text = input.trim().replace(',', '.')
-  return /^(\d+\.?\d*|\.\d+)$/.test(text) ? Number(text) : null
+  if (!/^(\d+\.?\d*|\.\d+)$/.test(text)) return null
+  const value = Number(text)
+  // A few hundred digits pass the check above and overflow to Infinity.
+  return Number.isFinite(value) ? value : null
 }
