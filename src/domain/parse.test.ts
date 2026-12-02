@@ -26,8 +26,17 @@ describe('parseNumber', () => {
     '0x10',
     '1e3',
     '.',
+    '+5',
     '9'.repeat(400),
   ])('returns null for %j', (input) => {
     expect(parseNumber(input)).toBeNull()
+  })
+})
+
+describe('parseNumber on long input', () => {
+  it('rejects a long run of digits with a typo quickly', () => {
+    const start = performance.now()
+    expect(parseNumber(`${'1'.repeat(32_000)}x`)).toBeNull()
+    expect(performance.now() - start).toBeLessThan(50)
   })
 })
