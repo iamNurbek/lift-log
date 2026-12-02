@@ -1,5 +1,5 @@
-import { NEW_EXERCISE_DEFAULTS } from '../data/templates'
-import type { DayLog, ExerciseLog, SetEntry } from '../domain/types'
+import { DEFAULT_CARDIO_KIND, NEW_EXERCISE_DEFAULTS } from '../data/templates'
+import type { CardioLog, DayLog, ExerciseLog, SetEntry } from '../domain/types'
 
 export type DayAction =
   | {
@@ -15,6 +15,14 @@ export type DayAction =
   | { type: 'addExercise'; exerciseId: string; name: string }
   | { type: 'removeExercise'; exerciseId: string }
   | { type: 'renameExercise'; exerciseId: string; name: string }
+  // `fresh` is makeDay(date, newType). It is built by the caller because it
+  // holds new random ids.
+  | { type: 'switchSession'; fresh: DayLog }
+  | { type: 'addCardio' }
+  | { type: 'removeCardio' }
+  | { type: 'setCardioKind'; kind: string }
+  | { type: 'setCardioValue'; field: 'min' | 'dist'; value: number | null }
+  | { type: 'setNotes'; notes: string }
 
 /**
  * Applies `change` to one exercise. Returns the same day object when nothing
@@ -33,6 +41,16 @@ function updateExercise(
     ...day,
     exercises: day.exercises.map((e) => (e === current ? next : e)),
   }
+}
+
+/** Applies `change` to the cardio block. Same no-op rule as updateExercise. */
+function updateCardio(
+  day: DayLog,
+  change: (cardio: CardioLog) => CardioLog,
+): DayLog {
+  if (!day.cardio) return day
+  const next = change(day.cardio)
+  return next === day.cardio ? day : { ...day, cardio: next }
 }
 
 /** Every edit to a day goes through here. Pure: it never mutates `day`. */
@@ -98,5 +116,45 @@ export function dayReducer(day: DayLog, action: DayAction): DayLog {
           ? exercise
           : { ...exercise, name }
       })
+
+    case 'switchSession':
+      if (action.fresh.type === day.type) return day
+      return {
+        ...day,
+        type: action.fresh.type,
+        exercises: action.fresh.exercises,
+        // Keep cardio unless the new session brings its own block.
+        cardio: action.fresh.cardio ?? day.cardio,
+      }
+
+    case 'addCardio':
+      return day.cardio
+        ? day
+        : {
+            ...day,
+            cardio: { kind: DEFAULT_CARDIO_KIND, min: null, dist: null },
+          }
+
+    case 'removeCardio':
+      // A cardio session is its cardio block, so it can't be removed.
+      return day.cardio === null || day.type === 'cardio'
+        ? day
+        : { ...day, cardio: null }
+
+    case 'setCardioKind':
+      return updateCardio(day, (cardio) =>
+        cardio.kind === action.kind ? cardio : { ...cardio, kind: action.kind },
+      )
+
+    case 'setCardioValue':
+      return updateCardio(day, (cardio) =>
+        cardio[action.field] === action.value
+          ? cardio
+          : { ...cardio, [action.field]: action.value },
+      )
+
+    case 'setNotes':
+      // Not trimmed: the user may be mid-sentence.
+      return action.notes === day.notes ? day : { ...day, notes: action.notes }
   }
 }
