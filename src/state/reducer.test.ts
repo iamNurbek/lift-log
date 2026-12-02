@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { makeDay } from '../domain/factory'
 import type { DayLog } from '../domain/types'
 import { dayReducer, type DayAction } from './reducer'
 
@@ -185,6 +186,102 @@ describe('dayReducer exercise edits', () => {
         name: 'Incline DB press ',
       },
     ],
+  ])('returns the same day when %s', (_, action) => {
+    expect(dayReducer(day, action)).toBe(day)
+  })
+})
+
+describe('dayReducer session, cardio and notes', () => {
+  const withNotes: DayLog = {
+    ...day,
+    notes: 'Left shoulder tight',
+    cardio: { kind: 'Run', min: 20, dist: 2 },
+  }
+
+  it('switches session, rebuilds exercises and keeps notes and cardio', () => {
+    const fresh = makeDay(day.date, 'legs')
+    const result = dayReducer(withNotes, { type: 'switchSession', fresh })
+
+    expect(result.type).toBe('legs')
+    expect(result.exercises).toBe(fresh.exercises)
+    expect(result.notes).toBe('Left shoulder tight')
+    expect(result.cardio).toEqual({ kind: 'Run', min: 20, dist: 2 })
+  })
+
+  it('gives a cardio session its own empty cardio block', () => {
+    const fresh = makeDay(day.date, 'cardio')
+    const result = dayReducer(withNotes, { type: 'switchSession', fresh })
+
+    expect(result.exercises).toEqual([])
+    expect(result.cardio).toEqual({
+      kind: 'Incline walk',
+      min: null,
+      dist: null,
+    })
+    expect(result.notes).toBe('Left shoulder tight')
+  })
+
+  it('adds a default cardio block once and removes it', () => {
+    const added = dayReducer(day, { type: 'addCardio' })
+    expect(added.cardio).toEqual({
+      kind: 'Incline walk',
+      min: null,
+      dist: null,
+    })
+    expect(dayReducer(added, { type: 'addCardio' })).toBe(added)
+    expect(dayReducer(added, { type: 'removeCardio' }).cardio).toBeNull()
+  })
+
+  it('cannot remove the cardio block of a cardio session', () => {
+    const cardioDay = makeDay(day.date, 'cardio')
+    expect(dayReducer(cardioDay, { type: 'removeCardio' })).toBe(cardioDay)
+  })
+
+  it('edits the cardio kind, minutes and miles', () => {
+    let result = dayReducer(withNotes, { type: 'setCardioKind', kind: 'Bike' })
+    result = dayReducer(result, {
+      type: 'setCardioValue',
+      field: 'min',
+      value: 35,
+    })
+    result = dayReducer(result, {
+      type: 'setCardioValue',
+      field: 'dist',
+      value: null,
+    })
+
+    expect(result.cardio).toEqual({ kind: 'Bike', min: 35, dist: null })
+  })
+
+  it('sets notes without trimming them', () => {
+    expect(
+      dayReducer(day, { type: 'setNotes', notes: 'felt strong ' }).notes,
+    ).toBe('felt strong ')
+  })
+
+  it('does not mutate the day it was given', () => {
+    const before = structuredClone(withNotes)
+    dayReducer(withNotes, {
+      type: 'switchSession',
+      fresh: makeDay(day.date, 'legs'),
+    })
+    dayReducer(withNotes, { type: 'setCardioKind', kind: 'Bike' })
+    dayReducer(withNotes, { type: 'setNotes', notes: 'x' })
+
+    expect(withNotes).toEqual(before)
+  })
+
+  it.each<[string, DayAction]>([
+    [
+      'switching to the current session',
+      { type: 'switchSession', fresh: makeDay(day.date, 'cb-a') },
+    ],
+    [
+      'editing cardio that does not exist',
+      { type: 'setCardioKind', kind: 'Bike' },
+    ],
+    ['removing cardio that does not exist', { type: 'removeCardio' }],
+    ['setting the same notes', { type: 'setNotes', notes: '' }],
   ])('returns the same day when %s', (_, action) => {
     expect(dayReducer(day, action)).toBe(day)
   })
