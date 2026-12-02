@@ -55,7 +55,7 @@ function updateCardio(
 
 /**
  * Pure: never mutates `day`. removeSet, removeExercise and switchSession drop
- * typed numbers, so the screen confirms first when loggedSets(day) > 0.
+ * typed numbers, so callers must confirm first when loggedSets(day) > 0.
  */
 export function dayReducer(day: DayLog, action: DayAction): DayLog {
   switch (action.type) {

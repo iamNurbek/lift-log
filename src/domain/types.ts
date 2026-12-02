@@ -29,7 +29,7 @@ export interface DayLog {
   exercises: ExerciseLog[]
   cardio: CardioLog | null
   notes: string
-  /** Milliseconds since epoch. 0 until storage first saves an edit. */
+  /** Milliseconds since epoch. 0 for now. The storage layer, not built yet, will stamp it. */
   updatedAt: number
 }
 
