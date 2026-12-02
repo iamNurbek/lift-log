@@ -11,7 +11,7 @@ A phone-first workout log. Pick a day, pick the session you're actually doing, a
 ## Contents
 
 - [Tech stack](#tech-stack)
-- [Features](#features)
+- [Planned features](#planned-features)
 - [Run locally](#run-locally)
 - [What I learned](#what-i-learned)
 - [Challenges I ran into](#challenges-i-ran-into)
@@ -28,7 +28,7 @@ A phone-first workout log. Pick a day, pick the session you're actually doing, a
 | Storage      | `localStorage` behind a storage adapter interface     |
 | Automation   | GitHub Actions for CI and deploys to GitHub Pages     |
 
-## Features
+## Planned features
 
 **Logging**
 
