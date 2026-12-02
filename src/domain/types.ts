@@ -8,7 +8,7 @@ export interface SetEntry {
 }
 
 export interface ExerciseLog {
-  /** Stable identity from crypto.randomUUID(), never the array index. */
+  /** Stable identity from newId(), never the array index. */
   id: string
   name: string
   /** Target rep range as displayed, e.g. "6–8" or "15". */
@@ -29,7 +29,7 @@ export interface DayLog {
   exercises: ExerciseLog[]
   cardio: CardioLog | null
   notes: string
-  /** Milliseconds since epoch. */
+  /** Milliseconds since epoch. 0 until storage first saves an edit. */
   updatedAt: number
 }
 

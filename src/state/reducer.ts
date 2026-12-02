@@ -53,7 +53,10 @@ function updateCardio(
   return next === day.cardio ? day : { ...day, cardio: next }
 }
 
-/** Every edit to a day goes through here. Pure: it never mutates `day`. */
+/**
+ * Pure: never mutates `day`. removeSet, removeExercise and switchSession drop
+ * typed numbers, so the screen confirms first when loggedSets(day) > 0.
+ */
 export function dayReducer(day: DayLog, action: DayAction): DayLog {
   switch (action.type) {
     case 'setValue':

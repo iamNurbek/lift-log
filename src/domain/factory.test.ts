@@ -1,8 +1,24 @@
-import { describe, expect, it } from 'vitest'
-import { hasContent, loggedSets, makeDay } from './factory'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { hasContent, loggedSets, makeDay, newId } from './factory'
 import type { DayLog } from './types'
 
 const DATE = '2026-11-09'
+
+describe('newId', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
+  it('uses crypto.randomUUID when it exists', () => {
+    expect(newId()).toMatch(/^[0-9a-f-]{36}$/)
+  })
+
+  it('still gives unique ids on plain http, where randomUUID is missing', () => {
+    vi.stubGlobal('crypto', {})
+    const ids = new Set(Array.from({ length: 100 }, newId))
+    expect(ids.size).toBe(100)
+  })
+})
 
 describe('makeDay', () => {
   it('builds blank exercises from the session template', () => {

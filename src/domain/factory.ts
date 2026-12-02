@@ -6,12 +6,22 @@ import {
 import { isLogged } from './history'
 import type { DayLog, ExerciseLog, SessionType } from './types'
 
+/**
+ * A unique id for an exercise. crypto.randomUUID() only exists on https and
+ * localhost, so a phone opening the dev server over http falls back to a
+ * timestamp plus a random part.
+ */
+export const newId = (): string =>
+  typeof crypto.randomUUID === 'function'
+    ? crypto.randomUUID()
+    : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`
+
 const makeExercise = ({
   name,
   sets,
   target,
 }: ExerciseTemplate): ExerciseLog => ({
-  id: crypto.randomUUID(),
+  id: newId(),
   name,
   target,
   // A new object per set, so editing one never changes another.
@@ -29,7 +39,7 @@ export function makeDay(date: string, type: SessionType): DayLog {
         ? { kind: DEFAULT_CARDIO_KIND, min: null, dist: null }
         : null,
     notes: '',
-    // 0 means never edited. The first edit stamps the real time.
+    // 0 means never edited.
     updatedAt: 0,
   }
 }
