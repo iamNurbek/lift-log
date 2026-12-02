@@ -208,9 +208,9 @@ describe('dayReducer session, cardio and notes', () => {
     expect(result.cardio).toEqual({ kind: 'Run', min: 20, dist: 2 })
   })
 
-  it('gives a cardio session its own empty cardio block', () => {
+  it('gives a cardio session an empty cardio block when the day had none', () => {
     const fresh = makeDay(day.date, 'cardio')
-    const result = dayReducer(withNotes, { type: 'switchSession', fresh })
+    const result = dayReducer(day, { type: 'switchSession', fresh })
 
     expect(result.exercises).toEqual([])
     expect(result.cardio).toEqual({
@@ -218,6 +218,14 @@ describe('dayReducer session, cardio and notes', () => {
       min: null,
       dist: null,
     })
+  })
+
+  it('keeps typed cardio when switching to a cardio session', () => {
+    const fresh = makeDay(day.date, 'cardio')
+    const result = dayReducer(withNotes, { type: 'switchSession', fresh })
+
+    expect(result.type).toBe('cardio')
+    expect(result.cardio).toEqual({ kind: 'Run', min: 20, dist: 2 })
     expect(result.notes).toBe('Left shoulder tight')
   })
 

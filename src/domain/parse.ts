@@ -1,11 +1,13 @@
 /**
  * Turns a weight or reps input into a number, or null when it is empty or not
  * a usable number. Accepts a comma as the decimal separator ("72,5").
- * Never returns NaN, Infinity or a negative value.
+ * Plain digits only: "0x10", "1e3" and "-0" are rejected, because Number()
+ * would accept them. Never returns NaN, Infinity or a negative value.
  */
 export function parseNumber(input: string): number | null {
   const text = input.trim().replace(',', '.')
-  if (text === '') return null
+  if (!/^(\d+(\.\d*)?|\.\d+)$/.test(text)) return null
   const value = Number(text)
-  return Number.isFinite(value) && value >= 0 ? value : null
+  // A few hundred digits pass the check above and overflow to Infinity.
+  return Number.isFinite(value) ? value : null
 }

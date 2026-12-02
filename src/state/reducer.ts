@@ -123,8 +123,9 @@ export function dayReducer(day: DayLog, action: DayAction): DayLog {
         ...day,
         type: action.fresh.type,
         exercises: action.fresh.exercises,
-        // Keep cardio unless the new session brings its own block.
-        cardio: action.fresh.cardio ?? day.cardio,
+        // Cardio the user already typed always survives. A cardio session only
+        // gets its blank block when the day had none.
+        cardio: day.cardio ?? action.fresh.cardio,
       }
 
     case 'addCardio':

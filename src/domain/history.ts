@@ -24,20 +24,15 @@ export function lastFor(
   const key = normalize(name)
   if (key === '') return null
 
-  // YYYY-MM-DD strings sort in date order, so a plain string sort works.
-  const earlier = Object.keys(days)
-    .filter((date) => date < before)
-    .sort()
-    .reverse()
-
-  for (const date of earlier) {
-    const exercise = days[date]?.exercises.find(
-      (e) => normalize(e.name) === key,
-    )
+  // YYYY-MM-DD strings compare in date order, so one pass finds the latest.
+  let latest: LastTime | null = null
+  for (const [date, day] of Object.entries(days)) {
+    if (date >= before || (latest && date <= latest.date)) continue
+    const exercise = day.exercises.find((e) => normalize(e.name) === key)
     const sets = exercise?.sets.filter(isLogged) ?? []
-    if (sets.length > 0) return { date, sets }
+    if (sets.length > 0) latest = { date, sets }
   }
-  return null
+  return latest
 }
 
 /** "75×8 · BW×12 · 80×?" */
