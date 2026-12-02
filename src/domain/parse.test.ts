@@ -26,6 +26,7 @@ describe('parseNumber', () => {
     '0x10',
     '1e3',
     '.',
+    '9'.repeat(400),
   ])('returns null for %j', (input) => {
     expect(parseNumber(input)).toBeNull()
   })
