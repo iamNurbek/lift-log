@@ -1,0 +1,65 @@
+import { SESSIONS } from '../data/templates'
+import { parseYmd } from '../domain/dates'
+import type { DayLog, PersistedState } from '../domain/types'
+
+const isObject = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value)
+
+const isAmount = (value: unknown) =>
+  value === null ||
+  (typeof value === 'number' && Number.isFinite(value) && value >= 0)
+
+const isSet = (value: unknown) =>
+  isObject(value) && isAmount(value.w) && isAmount(value.r)
+
+const isExercise = (value: unknown) =>
+  isObject(value) &&
+  typeof value.id === 'string' &&
+  typeof value.name === 'string' &&
+  typeof value.target === 'string' &&
+  Array.isArray(value.sets) &&
+  value.sets.every(isSet)
+
+const isCardio = (value: unknown) =>
+  value === null ||
+  (isObject(value) &&
+    typeof value.kind === 'string' &&
+    isAmount(value.min) &&
+    isAmount(value.dist))
+
+function isDate(value: unknown) {
+  if (typeof value !== 'string') return false
+  try {
+    parseYmd(value)
+    return true
+  } catch {
+    return false
+  }
+}
+
+/** True when a stored value has the full shape of a day. */
+const isDayLog = (value: unknown): value is DayLog =>
+  isObject(value) &&
+  isDate(value.date) &&
+  typeof value.type === 'string' &&
+  Object.hasOwn(SESSIONS, value.type) &&
+  Array.isArray(value.exercises) &&
+  value.exercises.every(isExercise) &&
+  isCardio(value.cardio) &&
+  typeof value.notes === 'string' &&
+  typeof value.updatedAt === 'number'
+
+/**
+ * Turns parsed stored data into the current shape. Never throws: data it
+ * cannot read gives an empty state, and a damaged day is left out. Only
+ * version 1 exists, so upgrades from older versions will go here.
+ */
+export function migrate(raw: unknown): PersistedState {
+  const days: PersistedState['days'] = {}
+  if (isObject(raw) && raw.version === 1 && isObject(raw.days)) {
+    for (const [date, day] of Object.entries(raw.days)) {
+      if (isDayLog(day) && day.date === date) days[date] = day
+    }
+  }
+  return { version: 1, days }
+}
