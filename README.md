@@ -6,7 +6,7 @@ A phone-first workout log. Pick a day, pick the session you're actually doing, a
 
 **Live demo:** Coming soon
 
-**Status:** in progress. The date, history and reducer logic is built and tested. Storage and the interface come next.
+**Status:** in progress. The date, history, reducer and storage logic is built and tested. The interface comes next.
 
 ## Contents
 
@@ -25,7 +25,7 @@ A phone-first workout log. Pick a day, pick the session you're actually doing, a
 | Styling      | Tailwind CSS, with design tokens defined in one place |
 | Tests        | Vitest and React Testing Library                      |
 | Code quality | ESLint and Prettier                                   |
-| Storage      | `localStorage` behind an adapter interface (planned)  |
+| Storage      | `localStorage` behind an adapter interface            |
 | Automation   | GitHub Actions for CI, Pages deploys planned          |
 
 ## Planned features
@@ -64,7 +64,7 @@ Other scripts: `npm run build`, `npm run test`, `npm run lint`, `npm run typeche
 ## What I learned
 
 - Dates are stored as local `YYYY-MM-DD` strings built from the date parts. `toISOString()` uses UTC, so in New York it returns tomorrow's date after about 7 pm.
-- Components won't touch `localStorage` directly. Storage sits behind a small interface, so a real backend can replace it later without changing the UI.
+- Storage sits behind a small interface. Components won't touch `localStorage` directly, so a real backend can replace it later without changing the UI.
 
 ## Challenges I ran into
 
