@@ -62,6 +62,20 @@ describe('lastFor', () => {
     )
   })
 
+  it('looks past an unlogged exercise with the same name', () => {
+    const twice = day('2026-11-09', { 'Cable crunch': [{ w: null, r: null }] })
+    twice.exercises.push({
+      id: 'second',
+      name: 'cable crunch',
+      target: '10',
+      sets: [{ w: 50, r: 12 }],
+    })
+
+    expect(
+      lastFor({ [twice.date]: twice }, 'Cable crunch', '2026-12-01')?.sets,
+    ).toEqual([{ w: 50, r: 12 }])
+  })
+
   it('returns null when there is no earlier log', () => {
     expect(lastFor(days, 'Lat pulldown', '2026-11-09')).toBeNull()
     expect(lastFor(days, 'Pec deck', '2026-12-31')).toBeNull()
