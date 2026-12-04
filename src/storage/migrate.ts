@@ -1,6 +1,6 @@
 import { SESSIONS } from '../data/templates'
 import { parseYmd } from '../domain/dates'
-import type { DayLog, PersistedState } from '../domain/types'
+import type { DayLog, ExerciseLog, PersistedState } from '../domain/types'
 
 const isObject = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value)
@@ -12,7 +12,7 @@ const isAmount = (value: unknown) =>
 const isSet = (value: unknown) =>
   isObject(value) && isAmount(value.w) && isAmount(value.r)
 
-const isExercise = (value: unknown) =>
+const isExercise = (value: unknown): value is ExerciseLog =>
   isObject(value) &&
   typeof value.id === 'string' &&
   typeof value.name === 'string' &&
@@ -45,9 +45,17 @@ const isDayLog = (value: unknown): value is DayLog =>
   Object.hasOwn(SESSIONS, value.type) &&
   Array.isArray(value.exercises) &&
   value.exercises.every(isExercise) &&
+  // Two exercises sharing an id would be edited and removed together.
+  new Set(value.exercises.map((e) => e.id)).size === value.exercises.length &&
   isCardio(value.cardio) &&
   typeof value.notes === 'string' &&
   Number.isFinite(value.updatedAt)
+
+/** The version 1 wrapper around the days. */
+const isEnvelope = (
+  raw: unknown,
+): raw is { version: 1; days: Record<string, unknown> } =>
+  isObject(raw) && raw.version === 1 && isObject(raw.days)
 
 /**
  * Turns parsed stored data into the current shape. Never throws: data it
@@ -56,10 +64,19 @@ const isDayLog = (value: unknown): value is DayLog =>
  */
 export function migrate(raw: unknown): PersistedState {
   const days: PersistedState['days'] = {}
-  if (isObject(raw) && raw.version === 1 && isObject(raw.days)) {
+  if (isEnvelope(raw)) {
     for (const [date, day] of Object.entries(raw.days)) {
       if (isDayLog(day) && day.date === date) days[date] = day
     }
   }
   return { version: 1, days }
 }
+
+/** True when migrate keeps everything: a v1 envelope with no damaged day. */
+export const isComplete = (raw: unknown) =>
+  isEnvelope(raw) &&
+  Object.keys(migrate(raw).days).length === Object.keys(raw.days).length
+
+/** True for data written by a later version of the app. */
+export const isNewer = (raw: unknown) =>
+  isObject(raw) && typeof raw.version === 'number' && raw.version > 1
