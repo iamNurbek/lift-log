@@ -58,6 +58,7 @@ describe('migrate', () => {
       { ...day, exercises: [{ ...exercise, sets: [{ w: 5, r: '8' }] }] },
     ],
     ['cardio without a kind', { ...day, cardio: { min: 1, dist: null } }],
+    ['a repeated exercise id', { ...day, exercises: [exercise, exercise] }],
     ['missing notes', { ...day, notes: undefined }],
     ['a missing updatedAt', { ...day, updatedAt: undefined }],
     // What JSON.parse makes of 1e999. It would be saved back as null.

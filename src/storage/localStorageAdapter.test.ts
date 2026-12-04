@@ -19,6 +19,11 @@ const quota = () =>
     throw new DOMException('full', 'QuotaExceededError')
   })
 
+const blocked = () =>
+  vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+    throw new DOMException('blocked', 'SecurityError')
+  })
+
 afterEach(() => {
   vi.restoreAllMocks()
   localStorage.clear()
@@ -92,13 +97,66 @@ describe('localStorageAdapter', () => {
   })
 
   it('loads empty but refuses to save when storage cannot be read', async () => {
-    vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
-      throw new DOMException('blocked', 'SecurityError')
-    })
+    blocked()
     const write = vi.spyOn(Storage.prototype, 'setItem')
 
     expect(await storage.load()).toEqual({ version: 1, days: {} })
     await expect(storage.saveDay(other)).rejects.toThrow('blocked')
     expect(write).not.toHaveBeenCalled()
+  })
+})
+
+describe('export and import', () => {
+  const file = (days: unknown) => JSON.stringify({ version: 1, days })
+  const twin = { ...logged.exercises[0] }
+
+  it('restores an export into empty storage', async () => {
+    await storage.saveDay(logged)
+    await storage.saveDay(other)
+    const json = await storage.exportAll()
+    localStorage.clear()
+
+    const state = await storage.importAll(json)
+
+    expect(state.days).toEqual({ [logged.date]: logged, [other.date]: other })
+    expect(await storage.load()).toEqual(state)
+  })
+
+  it('replaces everything that was stored', async () => {
+    await storage.saveDay(logged)
+    await storage.importAll(file({ [other.date]: other }))
+
+    expect((await storage.load()).days).toEqual({ [other.date]: other })
+  })
+
+  it.each([
+    ['not JSON', '{oops'],
+    ['another version', '{"version":2,"days":{}}'],
+    ['one damaged day', file({ [other.date]: other, '2026-11-11': {} })],
+    [
+      'a repeated exercise id',
+      file({ [logged.date]: { ...logged, exercises: [twin, twin] } }),
+    ],
+  ])('rejects a file with %s and changes nothing', async (_, json) => {
+    await storage.saveDay(logged)
+    const before = localStorage.getItem(KEY)
+
+    await expect(storage.importAll(json)).rejects.toThrow(
+      'not a Lift Log backup',
+    )
+    expect(localStorage.getItem(KEY)).toBe(before)
+  })
+
+  it('backs up unreadable stored data before an import replaces it', async () => {
+    localStorage.setItem(KEY, '{oops')
+    await storage.importAll(file({ [other.date]: other }))
+
+    expect(localStorage.getItem(BACKUP)).toBe('{oops')
+  })
+
+  it('does not export an empty log when storage cannot be read', async () => {
+    blocked()
+
+    await expect(storage.exportAll()).rejects.toThrow('blocked')
   })
 })

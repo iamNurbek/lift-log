@@ -4,6 +4,8 @@ import type { LogStorage } from './types'
 
 const KEY = 'liftlog:v1'
 
+type Days = PersistedState['days']
+
 // Runs `work` now and turns a throw into a rejected promise.
 const attempt = <T>(work: () => T) =>
   new Promise<T>((resolve) => {
@@ -33,36 +35,47 @@ function backUp(text: string) {
 }
 
 /**
- * Reads the log, applies `edit` and writes it back. Stored text that cannot be
- * fully read is backed up first, and if that fails nothing is overwritten.
+ * Reads the log, applies `edit` and writes the result. Stored text that cannot
+ * be fully read is backed up first, and if that fails nothing is overwritten.
  */
-const change = (edit: (days: PersistedState['days']) => void) =>
-  attempt(() => {
+// shortcut: with unreadable data and no room for its backup, every write fails.
+// Add a way to download or discard it if that ever happens.
+const change = (edit: (days: Days) => Days) =>
+  attempt((): PersistedState => {
     const text = localStorage.getItem(KEY)
     const raw = parse(text)
     if (text !== null && !isComplete(raw)) backUp(text)
-    const state = migrate(raw)
-    edit(state.days)
+    const state: PersistedState = { version: 1, days: edit(migrate(raw).days) }
     localStorage.setItem(KEY, JSON.stringify(state))
+    return state
   })
 
-/** Keeps the log in this browser. Export and import are not built yet. */
-export const localStorageAdapter: Pick<
-  LogStorage,
-  'load' | 'saveDay' | 'deleteDay'
-> = {
+/** Reads a backup file. Anything short of fully valid is rejected. */
+function readBackup(json: string): Days {
+  const raw = parse(json)
+  if (!isComplete(raw)) {
+    throw new Error('That file is not a Lift Log backup, or it is damaged.')
+  }
+  return migrate(raw).days
+}
+
+const read = () => migrate(parse(localStorage.getItem(KEY)))
+
+/** Keeps the log in this browser. */
+export const localStorageAdapter: LogStorage = {
   // Storage can be blocked, for example in some private modes.
-  load: () =>
-    attempt(() => migrate(parse(localStorage.getItem(KEY)))).catch(() =>
-      migrate(null),
-    ),
-  saveDay: (day) =>
-    change((days) => {
-      days[day.date] = day
-    }),
-  deleteDay: (date) =>
-    change((days) => {
-      // eslint-disable-next-line @typescript-eslint/no-dynamic-delete
-      delete days[date]
-    }),
+  load: () => attempt(read).catch(() => migrate(null)),
+  saveDay: async (day) => {
+    await change((days) => ({ ...days, [day.date]: day }))
+  },
+  deleteDay: async (date) => {
+    await change((days) =>
+      Object.fromEntries(Object.entries(days).filter(([key]) => key !== date)),
+    )
+  },
+  exportAll: () => attempt(() => JSON.stringify(read())),
+  importAll: async (json) => {
+    const imported = readBackup(json)
+    return change(() => imported)
+  },
 }

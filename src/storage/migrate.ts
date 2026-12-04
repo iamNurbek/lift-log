@@ -1,6 +1,6 @@
 import { SESSIONS } from '../data/templates'
 import { parseYmd } from '../domain/dates'
-import type { DayLog, PersistedState } from '../domain/types'
+import type { DayLog, ExerciseLog, PersistedState } from '../domain/types'
 
 const isObject = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value)
@@ -12,7 +12,7 @@ const isAmount = (value: unknown) =>
 const isSet = (value: unknown) =>
   isObject(value) && isAmount(value.w) && isAmount(value.r)
 
-const isExercise = (value: unknown) =>
+const isExercise = (value: unknown): value is ExerciseLog =>
   isObject(value) &&
   typeof value.id === 'string' &&
   typeof value.name === 'string' &&
@@ -45,6 +45,8 @@ const isDayLog = (value: unknown): value is DayLog =>
   Object.hasOwn(SESSIONS, value.type) &&
   Array.isArray(value.exercises) &&
   value.exercises.every(isExercise) &&
+  // Two exercises sharing an id would be edited and removed together.
+  new Set(value.exercises.map((e) => e.id)).size === value.exercises.length &&
   isCardio(value.cardio) &&
   typeof value.notes === 'string' &&
   Number.isFinite(value.updatedAt)
