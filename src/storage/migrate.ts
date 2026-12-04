@@ -49,6 +49,12 @@ const isDayLog = (value: unknown): value is DayLog =>
   typeof value.notes === 'string' &&
   Number.isFinite(value.updatedAt)
 
+/** The version 1 wrapper around the days. */
+const isEnvelope = (
+  raw: unknown,
+): raw is { version: 1; days: Record<string, unknown> } =>
+  isObject(raw) && raw.version === 1 && isObject(raw.days)
+
 /**
  * Turns parsed stored data into the current shape. Never throws: data it
  * cannot read gives an empty state, and a damaged day is left out. Only
@@ -56,10 +62,15 @@ const isDayLog = (value: unknown): value is DayLog =>
  */
 export function migrate(raw: unknown): PersistedState {
   const days: PersistedState['days'] = {}
-  if (isObject(raw) && raw.version === 1 && isObject(raw.days)) {
+  if (isEnvelope(raw)) {
     for (const [date, day] of Object.entries(raw.days)) {
       if (isDayLog(day) && day.date === date) days[date] = day
     }
   }
   return { version: 1, days }
 }
+
+/** True when migrate keeps everything: a v1 envelope with no damaged day. */
+export const isComplete = (raw: unknown) =>
+  isEnvelope(raw) &&
+  Object.keys(migrate(raw).days).length === Object.keys(raw.days).length
