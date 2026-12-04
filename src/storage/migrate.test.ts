@@ -28,6 +28,19 @@ describe('migrate', () => {
     expect(migrate(JSON.parse(JSON.stringify(state)))).toEqual(state)
   })
 
+  it('keeps logged weights, reps and cardio numbers', () => {
+    const logged = {
+      ...cardioDay,
+      exercises: [
+        { id: 'a', name: 'Row', target: '8', sets: [{ w: 72.5, r: 8 }] },
+      ],
+      cardio: { kind: 'Run', min: 20, dist: 1.5 },
+      updatedAt: 1_795_000_000_000,
+    }
+    const state = { version: 1, days: { [logged.date]: logged } }
+    expect(migrate(JSON.parse(JSON.stringify(state)))).toEqual(state)
+  })
+
   const exercise = { id: 'a', name: 'Row', target: '8', sets: [] }
 
   it.each([
