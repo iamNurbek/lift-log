@@ -81,10 +81,12 @@ export function LogProvider({
     )
   }
 
+  const unwritten = () =>
+    new Set([...timers.current.keys(), ...failed.current.keys()])
+
   // Writes everything not yet stored, including days whose save failed.
   const flush = useEffectEvent(() => {
-    const dates = new Set([...timers.current.keys(), ...failed.current.keys()])
-    for (const date of dates) {
+    for (const date of unwritten()) {
       cancel(date)
       write(date)
     }
@@ -103,6 +105,31 @@ export function LogProvider({
     return () => {
       window.removeEventListener('pagehide', onHide)
       document.removeEventListener('visibilitychange', onVisibility)
+    }
+  }, [])
+
+  // Another tab saved. Without this, the next edit here would write an old
+  // copy of the day over it.
+  // shortcut: a date with unsaved edits in both tabs keeps the last write.
+  const sync = useEffectEvent(async () => {
+    const stored = (await storage.load()).days
+    const mine = unwritten()
+    const next = Object.fromEntries([
+      ...Object.entries(stored).filter(([date]) => !mine.has(date)),
+      ...Object.entries(latest.current).filter(([date]) => mine.has(date)),
+    ])
+    latest.current = next
+    setDays(next)
+  })
+
+  // The browser fires this only for writes made by other tabs.
+  useEffect(() => {
+    const onStorage = () => {
+      void sync()
+    }
+    window.addEventListener('storage', onStorage)
+    return () => {
+      window.removeEventListener('storage', onStorage)
     }
   }, [])
 

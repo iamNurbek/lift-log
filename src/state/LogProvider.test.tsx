@@ -201,6 +201,29 @@ describe('LogProvider', () => {
     expect(log.current.status).toBe('Saved')
   })
 
+  it('picks up days written by another tab, keeping its own unsaved ones', async () => {
+    const { log, storage, note } = await setup()
+    const theirs = (date: string) => ({
+      ...makeDay(date, 'legs'),
+      notes: 'other tab',
+      updatedAt: 1,
+    })
+    note(MON, 'mine, not saved yet')
+    storage.load.mockResolvedValueOnce({
+      version: 1,
+      days: { [MON]: theirs(MON), [TUE]: theirs(TUE) },
+    })
+    act(() => {
+      window.dispatchEvent(new StorageEvent('storage'))
+    })
+    await wait(0)
+    expect(log.current.view(TUE).notes).toBe('other tab')
+    expect(log.current.view(MON).notes).toBe('mine, not saved yet')
+    // The next edit builds on the other tab's day instead of replacing it.
+    note(TUE, 'added here')
+    expect(log.current.view(TUE).type).toBe('legs')
+  })
+
   it.each([
     [new DOMException('full', 'QuotaExceededError'), 'Storage full'],
     [new Error('blocked'), "Couldn't save"],

@@ -5,7 +5,7 @@ import type { DayAction } from './reducer'
 export type SaveStatus = 'Saving…' | 'Saved' | "Couldn't save" | 'Storage full'
 
 export interface Log {
-  /** Saved days only, by date. */
+  /** Stored and edited days by date, including any still waiting to save. */
   days: PersistedState['days']
   /** The saved day, or an unsaved draft of the planned session. */
   view: (date: string) => DayLog
