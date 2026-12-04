@@ -1,4 +1,10 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import {
+  useEffect,
+  useEffectEvent,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react'
 import { WEEKLY_PLAN } from '../data/templates'
 import { weekdayOf } from '../domain/dates'
 import { makeDay } from '../domain/factory'
@@ -43,24 +49,6 @@ export function LogProvider({
     }
   }, [storage])
 
-  if (!days) return null
-
-  const draftFor = (date: string) => {
-    let draft = drafts.get(date)
-    if (!draft) {
-      draft = makeDay(date, WEEKLY_PLAN[weekdayOf(date)])
-      drafts.set(date, draft)
-    }
-    return draft
-  }
-
-  const view = (date: string) => days[date] ?? draftFor(date)
-
-  const update = (next: Days) => {
-    latest.current = next
-    setDays(next)
-  }
-
   const cancel = (date: string) => {
     window.clearTimeout(timers.current.get(date))
     timers.current.delete(date)
@@ -91,6 +79,49 @@ export function LogProvider({
         report()
       },
     )
+  }
+
+  // Writes everything not yet stored, including days whose save failed.
+  const flush = useEffectEvent(() => {
+    const dates = new Set([...timers.current.keys(), ...failed.current.keys()])
+    for (const date of dates) {
+      cancel(date)
+      write(date)
+    }
+  })
+
+  // Locking the phone or closing the tab must not lose the last 700 ms.
+  useEffect(() => {
+    const onHide = () => {
+      flush()
+    }
+    const onVisibility = () => {
+      if (document.visibilityState === 'hidden') flush()
+    }
+    window.addEventListener('pagehide', onHide)
+    document.addEventListener('visibilitychange', onVisibility)
+    return () => {
+      window.removeEventListener('pagehide', onHide)
+      document.removeEventListener('visibilitychange', onVisibility)
+    }
+  }, [])
+
+  if (!days) return null
+
+  const draftFor = (date: string) => {
+    let draft = drafts.get(date)
+    if (!draft) {
+      draft = makeDay(date, WEEKLY_PLAN[weekdayOf(date)])
+      drafts.set(date, draft)
+    }
+    return draft
+  }
+
+  const view = (date: string) => days[date] ?? draftFor(date)
+
+  const update = (next: Days) => {
+    latest.current = next
+    setDays(next)
   }
 
   const edit = (date: string, action: DayAction) => {

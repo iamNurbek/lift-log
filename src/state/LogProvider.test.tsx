@@ -44,6 +44,7 @@ describe('LogProvider', () => {
   })
   afterEach(() => {
     vi.useRealTimers()
+    vi.restoreAllMocks()
   })
 
   it('shows a stable, unsaved draft of the planned session', async () => {
@@ -147,6 +148,57 @@ describe('LogProvider', () => {
       log.current.edit(MON, { type: 'addCardio' })
     })
     expect(log.current.view(MON).notes).toBe('')
+  })
+
+  const hide = () => {
+    act(() => {
+      window.dispatchEvent(new Event('pagehide'))
+    })
+  }
+  const setVisibility = (state: DocumentVisibilityState) => {
+    vi.spyOn(document, 'visibilityState', 'get').mockReturnValue(state)
+    act(() => {
+      document.dispatchEvent(new Event('visibilitychange'))
+    })
+  }
+
+  it.each([
+    ['the page is closed', hide],
+    [
+      'the page is hidden',
+      () => {
+        setVisibility('hidden')
+      },
+    ],
+  ])('saves pending edits at once when %s', async (_, leave) => {
+    const { storage, note } = await setup()
+    note(MON, 'a')
+    note(TUE, 'b')
+    leave()
+    expect(storage.saveDay.mock.calls.map(([day]) => day.date)).toEqual([
+      MON,
+      TUE,
+    ])
+    await wait(700)
+    expect(storage.saveDay).toHaveBeenCalledTimes(2)
+  })
+
+  it('waits for the timer when the page becomes visible', async () => {
+    const { storage, note } = await setup()
+    note(MON, 'a')
+    setVisibility('visible')
+    expect(storage.saveDay).not.toHaveBeenCalled()
+  })
+
+  it('retries a failed save when the page hides', async () => {
+    const { log, storage, note } = await setup()
+    storage.saveDay.mockRejectedValueOnce(new Error('blocked'))
+    note(MON, 'a')
+    await wait(700)
+    hide()
+    await wait(0)
+    expect(storage.saveDay).toHaveBeenCalledTimes(2)
+    expect(log.current.status).toBe('Saved')
   })
 
   it.each([
