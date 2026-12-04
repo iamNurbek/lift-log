@@ -28,9 +28,11 @@ export function lastFor(
   let latest: LastTime | null = null
   for (const [date, day] of Object.entries(days)) {
     if (date >= before || (latest && date <= latest.date)) continue
-    const exercise = day.exercises.find((e) => normalize(e.name) === key)
-    const sets = exercise?.sets.filter(isLogged) ?? []
-    if (sets.length > 0) latest = { date, sets }
+    // A day can hold the same name twice, so skip an unlogged one.
+    const exercise = day.exercises.find(
+      (e) => normalize(e.name) === key && e.sets.some(isLogged),
+    )
+    if (exercise) latest = { date, sets: exercise.sets.filter(isLogged) }
   }
   return latest
 }
