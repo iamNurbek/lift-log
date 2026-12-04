@@ -60,6 +60,8 @@ describe('migrate', () => {
     ['cardio without a kind', { ...day, cardio: { min: 1, dist: null } }],
     ['missing notes', { ...day, notes: undefined }],
     ['a missing updatedAt', { ...day, updatedAt: undefined }],
+    // What JSON.parse makes of 1e999. It would be saved back as null.
+    ['an infinite updatedAt', { ...day, updatedAt: Infinity }],
   ])('drops a day with %s and keeps the others', (_label, bad) => {
     const key = bad?.date ?? day.date
     const raw = {

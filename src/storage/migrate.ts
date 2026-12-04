@@ -47,7 +47,7 @@ const isDayLog = (value: unknown): value is DayLog =>
   value.exercises.every(isExercise) &&
   isCardio(value.cardio) &&
   typeof value.notes === 'string' &&
-  typeof value.updatedAt === 'number'
+  Number.isFinite(value.updatedAt)
 
 /**
  * Turns parsed stored data into the current shape. Never throws: data it
