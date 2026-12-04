@@ -76,3 +76,7 @@ export function migrate(raw: unknown): PersistedState {
 export const isComplete = (raw: unknown) =>
   isEnvelope(raw) &&
   Object.keys(migrate(raw).days).length === Object.keys(raw.days).length
+
+/** True for data written by a later version of the app. */
+export const isNewer = (raw: unknown) =>
+  isObject(raw) && typeof raw.version === 'number' && raw.version > 1

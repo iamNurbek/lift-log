@@ -1,5 +1,5 @@
 import type { PersistedState } from '../domain/types'
-import { isComplete, migrate } from './migrate'
+import { isComplete, isNewer, migrate } from './migrate'
 import type { LogStorage } from './types'
 
 const KEY = 'liftlog:v1'
@@ -37,6 +37,7 @@ function backUp(text: string) {
 /**
  * Reads the log, applies `edit` and writes the result. Stored text that cannot
  * be fully read is backed up first, and if that fails nothing is overwritten.
+ * Data from a newer version is never overwritten.
  */
 // shortcut: with unreadable data and no room for its backup, every write fails.
 // Add a way to download or discard it if that ever happens.
@@ -44,6 +45,10 @@ const change = (edit: (days: Days) => Days) =>
   attempt((): PersistedState => {
     const text = localStorage.getItem(KEY)
     const raw = parse(text)
+    // An old cached page must not replace what a newer one wrote.
+    if (isNewer(raw)) {
+      throw new Error('The stored log is from a newer version of the app.')
+    }
     if (text !== null && !isComplete(raw)) backUp(text)
     const state: PersistedState = { version: 1, days: edit(migrate(raw).days) }
     localStorage.setItem(KEY, JSON.stringify(state))
@@ -73,7 +78,16 @@ export const localStorageAdapter: LogStorage = {
       Object.fromEntries(Object.entries(days).filter(([key]) => key !== date)),
     )
   },
-  exportAll: () => attempt(() => JSON.stringify(read())),
+  // A file with days missing would look like a good backup, so refuse.
+  exportAll: () =>
+    attempt(() => {
+      const text = localStorage.getItem(KEY)
+      const raw = parse(text)
+      if (text !== null && !isComplete(raw)) {
+        throw new Error('Some of the stored log cannot be read.')
+      }
+      return JSON.stringify(migrate(raw))
+    }),
   importAll: async (json) => {
     const imported = readBackup(json)
     return change(() => imported)

@@ -58,7 +58,6 @@ describe('localStorageAdapter', () => {
 
   it.each([
     ['corrupt JSON', '{oops'],
-    ['a newer version', '{"version":2,"days":{}}'],
     ['a damaged day', '{"version":1,"days":{"2026-11-09":{}}}'],
   ])('backs up %s before the first save replaces it', async (_, text) => {
     localStorage.setItem(KEY, text)
@@ -67,6 +66,18 @@ describe('localStorageAdapter', () => {
 
     expect(localStorage.getItem(BACKUP)).toBe(text)
     expect(localStorage.getItem('liftlog:v1:backup:2')).toBeNull()
+  })
+
+  it('refuses to write over data from a newer version', async () => {
+    const newer = '{"version":2,"days":{}}'
+    localStorage.setItem(KEY, newer)
+
+    await expect(storage.saveDay(other)).rejects.toThrow('newer version')
+    await expect(storage.deleteDay(other.date)).rejects.toThrow('newer version')
+    await expect(storage.importAll(newer.replace('2', '1'))).rejects.toThrow(
+      'newer version',
+    )
+    expect(localStorage.getItem(KEY)).toBe(newer)
   })
 
   it('never overwrites an older backup', async () => {
@@ -152,6 +163,19 @@ describe('export and import', () => {
     await storage.importAll(file({ [other.date]: other }))
 
     expect(localStorage.getItem(BACKUP)).toBe('{oops')
+  })
+
+  it.each([
+    ['corrupt JSON', '{oops'],
+    ['a damaged day', file({ [other.date]: other, '2026-11-11': {} })],
+  ])('does not export a partial log over %s', async (_, text) => {
+    localStorage.setItem(KEY, text)
+
+    await expect(storage.exportAll()).rejects.toThrow('cannot be read')
+  })
+
+  it('exports an empty log when nothing is stored yet', async () => {
+    expect(await storage.exportAll()).toBe('{"version":1,"days":{}}')
   })
 
   it('does not export an empty log when storage cannot be read', async () => {
