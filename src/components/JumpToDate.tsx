@@ -22,7 +22,7 @@ export default function JumpToDate({ selected, onSelect }: Props) {
           }
           onSelect(event.target.value)
         }}
-        className="border-line bg-surface text-ink rounded-md border px-1.5 py-0.5 text-[13px]"
+        className="border-line bg-surface text-ink min-h-11 rounded-md border px-2 text-base"
       />
     </div>
   )
