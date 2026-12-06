@@ -1,0 +1,99 @@
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { useState } from 'react'
+import { describe, expect, it, vi } from 'vitest'
+import { makeDay } from '../domain/factory'
+import type { DayLog, ExerciseLog } from '../domain/types'
+import { dayReducer } from '../state/reducer'
+import { LogContext, type Log } from '../state/logContext'
+import ExerciseCard from './ExerciseCard'
+
+const DATE = '2026-11-09'
+
+const exercise: ExerciseLog = {
+  id: 'press',
+  name: 'Incline DB press',
+  target: '6–8',
+  sets: [
+    { w: 55, r: 8 },
+    { w: null, r: null },
+  ],
+}
+
+// Applies edits with the real reducer, as the log provider does, so inputs
+// see their stored value change.
+function Harness({ initial, spy }: { initial: ExerciseLog; spy: Log['edit'] }) {
+  const [day, setDay] = useState<DayLog>({
+    ...makeDay(DATE, 'cb-a'),
+    exercises: [initial],
+  })
+  const log: Log = {
+    days: {},
+    view: () => day,
+    edit: (date, action) => {
+      spy(date, action)
+      setDay((d) => dayReducer(d, action))
+    },
+    clearDay: vi.fn(),
+    status: null,
+  }
+  return (
+    <LogContext value={log}>
+      <ExerciseCard date={DATE} exercise={day.exercises[0] ?? initial} />
+    </LogContext>
+  )
+}
+
+function setup(ex: ExerciseLog = exercise) {
+  const edit = vi.fn()
+  render(<Harness initial={ex} spy={edit} />)
+  return { edit }
+}
+
+describe('ExerciseCard', () => {
+  it('shows the name, the sets by target pill and one row per set', () => {
+    setup()
+    expect(
+      screen.getByRole('heading', { name: 'Incline DB press' }),
+    ).toBeVisible()
+    expect(screen.getByText('2 × 6–8')).toBeVisible()
+    expect(screen.getByLabelText('Set 1 weight')).toHaveValue('55')
+    expect(screen.getByLabelText('Set 1 reps')).toHaveValue('8')
+    expect(screen.getByLabelText('Set 2 weight')).toHaveValue('')
+  })
+
+  it('sends typed numbers for the right set and field', async () => {
+    const { edit } = setup()
+    await userEvent.type(screen.getByLabelText('Set 2 reps'), '9')
+    expect(edit).toHaveBeenCalledWith(DATE, {
+      type: 'setValue',
+      exerciseId: 'press',
+      setIndex: 1,
+      field: 'r',
+      value: 9,
+    })
+  })
+
+  it('accepts a comma as the decimal separator and keeps what was typed', async () => {
+    const { edit } = setup()
+    const weight = screen.getByLabelText('Set 2 weight')
+    await userEvent.type(weight, '52,5')
+    expect(edit).toHaveBeenLastCalledWith(
+      DATE,
+      expect.objectContaining({ field: 'w', value: 52.5 }),
+    )
+    expect(weight).toHaveValue('52,5')
+  })
+
+  it('sends null when a field is cleared or not a number', async () => {
+    const { edit } = setup()
+    await userEvent.type(
+      screen.getByLabelText('Set 1 weight'),
+      '{Backspace>2/}',
+    )
+    expect(edit).toHaveBeenLastCalledWith(
+      DATE,
+      expect.objectContaining({ field: 'w', value: null }),
+    )
+  })
+})
