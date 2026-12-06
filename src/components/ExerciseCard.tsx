@@ -1,3 +1,5 @@
+import { formatSets, lastFor } from '../domain/history'
+import { shortDate } from '../domain/format'
 import type { ExerciseLog } from '../domain/types'
 import { useLog } from '../state/logContext'
 import SetInput from './SetInput'
@@ -8,7 +10,8 @@ interface Props {
 }
 
 export default function ExerciseCard({ date, exercise }: Props) {
-  const { edit } = useLog()
+  const { days, edit } = useLog()
+  const last = lastFor(days, exercise.name, date)
 
   return (
     <section className="border-line bg-surface flex flex-col gap-2 rounded-xl border px-3 pt-3 pb-2.5">
@@ -20,6 +23,18 @@ export default function ExerciseCard({ date, exercise }: Props) {
           {exercise.sets.length} × {exercise.target}
         </span>
       </div>
+      <p className="text-muted text-[12.5px]">
+        {last ? (
+          <>
+            Last ({shortDate(last.date)}):{' '}
+            <b className="font-num text-ink font-medium">
+              {formatSets(last.sets)}
+            </b>
+          </>
+        ) : (
+          'No previous log for this one yet.'
+        )}
+      </p>
       <div className="flex flex-col gap-1.5">
         {exercise.sets.map((set, index) => {
           const number = index + 1

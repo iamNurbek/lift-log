@@ -22,13 +22,21 @@ const exercise: ExerciseLog = {
 
 // Applies edits with the real reducer, as the log provider does, so inputs
 // see their stored value change.
-function Harness({ initial, spy }: { initial: ExerciseLog; spy: Log['edit'] }) {
+function Harness({
+  initial,
+  spy,
+  days = {},
+}: {
+  initial: ExerciseLog
+  spy: Log['edit']
+  days?: Log['days']
+}) {
   const [day, setDay] = useState<DayLog>({
     ...makeDay(DATE, 'cb-a'),
     exercises: [initial],
   })
   const log: Log = {
-    days: {},
+    days,
     view: () => day,
     edit: (date, action) => {
       spy(date, action)
@@ -44,9 +52,9 @@ function Harness({ initial, spy }: { initial: ExerciseLog; spy: Log['edit'] }) {
   )
 }
 
-function setup(ex: ExerciseLog = exercise) {
+function setup(ex: ExerciseLog = exercise, days: Log['days'] = {}) {
   const edit = vi.fn()
-  render(<Harness initial={ex} spy={edit} />)
+  render(<Harness initial={ex} spy={edit} days={days} />)
   return { edit }
 }
 
@@ -95,5 +103,29 @@ describe('ExerciseCard', () => {
       DATE,
       expect.objectContaining({ field: 'w', value: null }),
     )
+  })
+
+  it('says there is no history for a new exercise', () => {
+    setup()
+    expect(screen.getByText('No previous log for this one yet.')).toBeVisible()
+  })
+
+  it('shows the latest earlier session of the same exercise', () => {
+    const earlier = {
+      ...makeDay('2026-11-02', 'cb-a'),
+      exercises: [
+        {
+          ...exercise,
+          id: 'old',
+          sets: [
+            { w: 50, r: 8 },
+            { w: null, r: 12 },
+          ],
+        },
+      ],
+    }
+    setup(exercise, { '2026-11-02': earlier })
+    expect(screen.getByText('50×8 · BW×12')).toBeVisible()
+    expect(screen.getByText(/^Last \(Nov 2\):/)).toBeVisible()
   })
 })
