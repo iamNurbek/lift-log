@@ -2,10 +2,10 @@ import { describe, expect, it } from 'vitest'
 import type { LastTime } from './history'
 import { progressionHint, topRep } from './progression'
 
-const last = (...reps: (number | null)[]): LastTime => ({
-  date: '2026-11-16',
-  sets: reps.map((r) => ({ w: 100, r })),
-})
+const last = (...reps: (number | null)[]): LastTime => {
+  const sets = reps.map((r) => ({ w: 100, r }))
+  return { date: '2026-11-16', sets, slots: sets }
+}
 
 describe('topRep', () => {
   it.each([

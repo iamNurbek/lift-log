@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
+import AddExercise from './components/AddExercise'
 import DayHeader from './components/DayHeader'
+import Exercises from './components/Exercises'
 import Header from './components/Header'
 import JumpToDate from './components/JumpToDate'
 import SessionChips from './components/SessionChips'
@@ -36,6 +38,8 @@ function App() {
         <main className="flex flex-col gap-3 py-4">
           <DayHeader date={selected} today={today} />
           <SessionChips key={selected} date={selected} />
+          <Exercises date={selected} />
+          <AddExercise date={selected} />
         </main>
       </div>
     </LogProvider>
