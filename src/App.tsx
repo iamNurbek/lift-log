@@ -1,8 +1,44 @@
+import { useEffect, useState } from 'react'
+import DayHeader from './components/DayHeader'
+import Header from './components/Header'
+import JumpToDate from './components/JumpToDate'
+import SessionChips from './components/SessionChips'
+import WeekStrip from './components/WeekStrip'
+import { todayYmd } from './domain/dates'
+import { LogProvider } from './state/LogProvider'
+
 function App() {
+  const [today, setToday] = useState(todayYmd)
+  // Until the user picks a date, follow today, so the app opened overnight
+  // moves to the new day.
+  const [picked, setPicked] = useState<string | null>(null)
+  const selected = picked ?? today
+
+  useEffect(() => {
+    const refresh = () => {
+      setToday(todayYmd())
+    }
+    document.addEventListener('visibilitychange', refresh)
+    window.addEventListener('focus', refresh)
+    return () => {
+      document.removeEventListener('visibilitychange', refresh)
+      window.removeEventListener('focus', refresh)
+    }
+  }, [])
+
   return (
-    <main className="mx-auto max-w-[560px] px-4 py-6">
-      <h1 className="text-2xl font-bold uppercase">Lift Log</h1>
-    </main>
+    <LogProvider>
+      <Header>
+        <WeekStrip selected={selected} today={today} onSelect={setPicked} />
+        <JumpToDate selected={selected} onSelect={setPicked} />
+      </Header>
+      <div className="mx-auto max-w-[560px] px-4">
+        <main className="flex flex-col gap-3 py-4">
+          <DayHeader date={selected} today={today} />
+          <SessionChips key={selected} date={selected} />
+        </main>
+      </div>
+    </LogProvider>
   )
 }
 
