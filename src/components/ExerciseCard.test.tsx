@@ -128,4 +128,59 @@ describe('ExerciseCard', () => {
     expect(screen.getByText('50×8 · BW×12')).toBeVisible()
     expect(screen.getByText(/^Last \(Nov 2\):/)).toBeVisible()
   })
+
+  it('uses last time per set as faint placeholders', () => {
+    const earlier = {
+      ...makeDay('2026-11-02', 'cb-a'),
+      exercises: [
+        {
+          ...exercise,
+          id: 'old',
+          sets: [
+            { w: 50, r: 8 },
+            { w: null, r: 12 },
+          ],
+        },
+      ],
+    }
+    setup(
+      {
+        ...exercise,
+        sets: [
+          { w: null, r: null },
+          { w: null, r: null },
+          { w: null, r: null },
+        ],
+      },
+      { '2026-11-02': earlier },
+    )
+    expect(screen.getByLabelText('Set 1 weight')).toHaveAttribute(
+      'placeholder',
+      '50',
+    )
+    expect(screen.getByLabelText('Set 1 reps')).toHaveAttribute(
+      'placeholder',
+      '8',
+    )
+    expect(screen.getByLabelText('Set 2 weight')).toHaveAttribute(
+      'placeholder',
+      '',
+    )
+    expect(screen.getByLabelText('Set 2 reps')).toHaveAttribute(
+      'placeholder',
+      '12',
+    )
+    expect(screen.getByLabelText('Set 3 reps')).toHaveAttribute(
+      'placeholder',
+      '',
+    )
+  })
+
+  it('has no placeholders without history', () => {
+    setup()
+    expect(screen.getByLabelText('Set 2 reps')).toHaveAttribute(
+      'placeholder',
+      '',
+    )
+  })
 })

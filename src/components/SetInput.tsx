@@ -6,6 +6,8 @@ interface Props {
   label: string
   unit: string
   inputMode: 'decimal' | 'numeric'
+  /** Faint hint, such as last time's number. */
+  placeholder?: string
   onChange: (value: number | null) => void
 }
 
@@ -16,6 +18,7 @@ export default function SetInput({
   label,
   unit,
   inputMode,
+  placeholder,
   onChange,
 }: Props) {
   // Keep what was typed so "5." survives while the stored number is 5.
@@ -28,6 +31,7 @@ export default function SetInput({
       <input
         value={text}
         inputMode={inputMode}
+        placeholder={placeholder}
         aria-label={label}
         onChange={(event) => {
           setText(event.target.value)

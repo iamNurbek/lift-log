@@ -60,6 +60,7 @@ export default function ExerciseCard({ date, exercise }: Props) {
                 label={`Set ${String(number)} weight`}
                 unit="lb"
                 inputMode="decimal"
+                placeholder={String(last?.sets[index]?.w ?? '')}
                 onChange={setValue('w')}
               />
               <span className="text-muted text-center">×</span>
@@ -68,6 +69,7 @@ export default function ExerciseCard({ date, exercise }: Props) {
                 label={`Set ${String(number)} reps`}
                 unit="reps"
                 inputMode="numeric"
+                placeholder={String(last?.sets[index]?.r ?? '')}
                 onChange={setValue('r')}
               />
             </div>
