@@ -2,6 +2,7 @@ import { formatSets, lastFor } from '../domain/history'
 import { shortDate } from '../domain/format'
 import type { ExerciseLog } from '../domain/types'
 import { useLog } from '../state/logContext'
+import ConfirmButton from './ConfirmButton'
 import ExerciseName from './ExerciseName'
 import SetInput from './SetInput'
 
@@ -84,7 +85,7 @@ export default function ExerciseCard({ date, exercise }: Props) {
           )
         })}
       </div>
-      <div className="flex gap-1">
+      <div className="flex items-center gap-1">
         <FooterButton
           onClick={() => {
             edit(date, { type: 'addSet', exerciseId: exercise.id })
@@ -100,6 +101,14 @@ export default function ExerciseCard({ date, exercise }: Props) {
         >
           − Set
         </FooterButton>
+        <span className="flex-1" />
+        <ConfirmButton
+          label="Remove"
+          armedLabel="Tap again to remove"
+          onConfirm={() => {
+            edit(date, { type: 'removeExercise', exerciseId: exercise.id })
+          }}
+        />
       </div>
     </section>
   )

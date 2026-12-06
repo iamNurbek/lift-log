@@ -47,7 +47,9 @@ function Harness({
   }
   return (
     <LogContext value={log}>
-      <ExerciseCard date={DATE} exercise={day.exercises[0] ?? initial} />
+      {day.exercises.map((e) => (
+        <ExerciseCard key={e.id} date={DATE} exercise={e} />
+      ))}
     </LogContext>
   )
 }
@@ -243,5 +245,19 @@ describe('ExerciseCard', () => {
       DATE,
       expect.objectContaining({ name: 'Incline DB press 2' }),
     )
+  })
+
+  it('removes the exercise only after a second tap', async () => {
+    const { edit } = setup()
+    await userEvent.click(screen.getByRole('button', { name: 'Remove' }))
+    expect(edit).not.toHaveBeenCalled()
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Tap again to remove' }),
+    )
+    expect(edit).toHaveBeenCalledWith(DATE, {
+      type: 'removeExercise',
+      exerciseId: 'press',
+    })
+    expect(screen.queryByLabelText(/Exercise name/)).toBeNull()
   })
 })
