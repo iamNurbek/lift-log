@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import AddExercise from './components/AddExercise'
 import DayHeader from './components/DayHeader'
 import Exercises from './components/Exercises'
 import Header from './components/Header'
@@ -38,6 +39,7 @@ function App() {
           <DayHeader date={selected} today={today} />
           <SessionChips key={selected} date={selected} />
           <Exercises date={selected} />
+          <AddExercise date={selected} />
         </main>
       </div>
     </LogProvider>
