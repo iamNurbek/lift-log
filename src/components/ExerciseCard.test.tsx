@@ -260,4 +260,40 @@ describe('ExerciseCard', () => {
     })
     expect(screen.queryByLabelText(/Exercise name/)).toBeNull()
   })
+
+  it('suggests more weight when every set last time hit the top of the target', () => {
+    const earlier = {
+      ...makeDay('2026-11-02', 'cb-a'),
+      exercises: [
+        {
+          ...exercise,
+          id: 'old',
+          sets: [
+            { w: 55, r: 8 },
+            { w: 55, r: 8 },
+          ],
+        },
+      ],
+    }
+    setup(exercise, { '2026-11-02': earlier })
+    expect(screen.getByText('Hit 8 on every set. Add weight.')).toBeVisible()
+  })
+
+  it('shows no hint when a set missed the top of the target', () => {
+    const earlier = {
+      ...makeDay('2026-11-02', 'cb-a'),
+      exercises: [
+        {
+          ...exercise,
+          id: 'old',
+          sets: [
+            { w: 55, r: 8 },
+            { w: 55, r: 6 },
+          ],
+        },
+      ],
+    }
+    setup(exercise, { '2026-11-02': earlier })
+    expect(screen.queryByText(/Add weight/)).toBeNull()
+  })
 })

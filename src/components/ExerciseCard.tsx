@@ -1,5 +1,6 @@
 import { formatSets, lastFor } from '../domain/history'
 import { shortDate } from '../domain/format'
+import { progressionHint } from '../domain/progression'
 import type { ExerciseLog } from '../domain/types'
 import { useLog } from '../state/logContext'
 import ConfirmButton from './ConfirmButton'
@@ -14,6 +15,7 @@ interface Props {
 export default function ExerciseCard({ date, exercise }: Props) {
   const { days, edit } = useLog()
   const last = lastFor(days, exercise.name, date)
+  const hint = progressionHint(last, exercise.sets.length, exercise.target)
 
   return (
     <section className="border-line bg-surface flex flex-col gap-2 rounded-xl border px-3 pt-3 pb-2.5">
@@ -44,6 +46,11 @@ export default function ExerciseCard({ date, exercise }: Props) {
           'No previous log for this one yet.'
         )}
       </p>
+      {hint && (
+        <p className="bg-good-soft text-good rounded-lg px-2.5 py-1.5 text-[13px] font-medium">
+          {hint}
+        </p>
+      )}
       <div className="flex flex-col gap-1.5">
         {exercise.sets.map((set, index) => {
           const number = index + 1
