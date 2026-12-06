@@ -29,7 +29,10 @@ function setup(saved: Record<string, DayLog> = {}, selected = '2026-11-11') {
 describe('WeekStrip', () => {
   it('shows the selected date’s week from Monday to Sunday', () => {
     setup()
-    const names = screen.getAllByRole('button').map((b) => b.ariaLabel)
+    const names = screen
+      .getAllByRole('button')
+      .map((b) => b.ariaLabel)
+      .slice(1, 8)
     expect(names).toHaveLength(7)
     expect(names[0]).toBe('Mon, Nov 9, C&B A')
     expect(names[6]).toMatch(/^Sun, Nov 15/)
@@ -66,6 +69,14 @@ describe('WeekStrip', () => {
       screen.getByRole('button', { name: /^Thu, Nov 12, Rest$/ }),
     ).toBeVisible()
     expect(screen.getAllByRole('button', { name: /logged$/ })).toHaveLength(1)
+  })
+
+  it('moves a week back or forward keeping the weekday', async () => {
+    const { onSelect } = setup()
+    await userEvent.click(screen.getByRole('button', { name: 'Previous week' }))
+    expect(onSelect).toHaveBeenLastCalledWith('2026-11-04')
+    await userEvent.click(screen.getByRole('button', { name: 'Next week' }))
+    expect(onSelect).toHaveBeenLastCalledWith('2026-11-18')
   })
 
   it('selects the tapped date', async () => {
