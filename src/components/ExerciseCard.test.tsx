@@ -61,9 +61,9 @@ function setup(ex: ExerciseLog = exercise, days: Log['days'] = {}) {
 describe('ExerciseCard', () => {
   it('shows the name, the sets by target pill and one row per set', () => {
     setup()
-    expect(
-      screen.getByRole('heading', { name: 'Incline DB press' }),
-    ).toBeVisible()
+    expect(screen.getByLabelText(/Exercise name/)).toHaveValue(
+      'Incline DB press',
+    )
     expect(screen.getByText('2 × 6–8')).toBeVisible()
     expect(screen.getByLabelText('Set 1 weight')).toHaveValue('55')
     expect(screen.getByLabelText('Set 1 reps')).toHaveValue('8')
@@ -199,5 +199,49 @@ describe('ExerciseCard', () => {
     expect(screen.getByText('1 × 6–8')).toBeVisible()
     expect(screen.queryByLabelText('Set 2 weight')).toBeNull()
     expect(minus).toBeDisabled()
+  })
+
+  it('renames on blur and updates last time for the new name', async () => {
+    const earlier = {
+      ...makeDay('2026-11-02', 'cb-a'),
+      exercises: [
+        {
+          ...exercise,
+          id: 'old',
+          name: 'Machine press',
+          sets: [{ w: 90, r: 10 }],
+        },
+      ],
+    }
+    const { edit } = setup(exercise, { '2026-11-02': earlier })
+    const name = screen.getByLabelText(/Exercise name/)
+    await userEvent.clear(name)
+    await userEvent.type(name, 'Machine press')
+    await userEvent.tab()
+    expect(edit).toHaveBeenCalledWith(DATE, {
+      type: 'renameExercise',
+      exerciseId: 'press',
+      name: 'Machine press',
+    })
+    expect(screen.getByText('90×10')).toBeVisible()
+  })
+
+  it('restores the old name when it is left empty', async () => {
+    const { edit } = setup()
+    const name = screen.getByLabelText(/Exercise name/)
+    await userEvent.clear(name)
+    await userEvent.tab()
+    expect(name).toHaveValue('Incline DB press')
+    expect(edit).not.toHaveBeenCalled()
+  })
+
+  it('renames when Enter is pressed', async () => {
+    const { edit } = setup()
+    const name = screen.getByLabelText(/Exercise name/)
+    await userEvent.type(name, ' 2{Enter}')
+    expect(edit).toHaveBeenCalledWith(
+      DATE,
+      expect.objectContaining({ name: 'Incline DB press 2' }),
+    )
   })
 })

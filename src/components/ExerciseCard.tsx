@@ -2,6 +2,7 @@ import { formatSets, lastFor } from '../domain/history'
 import { shortDate } from '../domain/format'
 import type { ExerciseLog } from '../domain/types'
 import { useLog } from '../state/logContext'
+import ExerciseName from './ExerciseName'
 import SetInput from './SetInput'
 
 interface Props {
@@ -16,9 +17,16 @@ export default function ExerciseCard({ date, exercise }: Props) {
   return (
     <section className="border-line bg-surface flex flex-col gap-2 rounded-xl border px-3 pt-3 pb-2.5">
       <div className="flex items-start gap-2">
-        <h3 className="font-display min-w-0 flex-1 text-xl leading-tight font-bold uppercase">
-          {exercise.name}
-        </h3>
+        <ExerciseName
+          name={exercise.name}
+          onRename={(name) => {
+            edit(date, {
+              type: 'renameExercise',
+              exerciseId: exercise.id,
+              name,
+            })
+          }}
+        />
         <span className="bg-sunk font-num text-muted mt-0.5 flex-none rounded-md px-1.5 py-0.5 text-xs whitespace-nowrap">
           {exercise.sets.length} × {exercise.target}
         </span>
