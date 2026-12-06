@@ -54,7 +54,17 @@
   --color-danger: var(--danger);
 }
 
+/* Display: headings and exercise names. Num: weights and reps. */
+@theme {
+  --font-display: 'Barlow Condensed', 'Arial Narrow', system-ui, sans-serif;
+  --font-body: 'Barlow', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-num: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+}
+
 body {
   background: var(--bg);
   color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.45;
 }
