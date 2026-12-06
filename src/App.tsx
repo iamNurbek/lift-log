@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import DayHeader from './components/DayHeader'
 import Header from './components/Header'
 import JumpToDate from './components/JumpToDate'
@@ -8,16 +8,31 @@ import { todayYmd } from './domain/dates'
 import { LogProvider } from './state/LogProvider'
 
 function App() {
-  const [today] = useState(todayYmd)
-  const [selected, setSelected] = useState(today)
+  const [today, setToday] = useState(todayYmd)
+  // Until the user picks a date, follow today, so the app opened overnight
+  // moves to the new day.
+  const [picked, setPicked] = useState<string | null>(null)
+  const selected = picked ?? today
+
+  useEffect(() => {
+    const refresh = () => {
+      setToday(todayYmd())
+    }
+    document.addEventListener('visibilitychange', refresh)
+    window.addEventListener('focus', refresh)
+    return () => {
+      document.removeEventListener('visibilitychange', refresh)
+      window.removeEventListener('focus', refresh)
+    }
+  }, [])
 
   return (
     <LogProvider>
+      <Header>
+        <WeekStrip selected={selected} today={today} onSelect={setPicked} />
+        <JumpToDate selected={selected} onSelect={setPicked} />
+      </Header>
       <div className="mx-auto max-w-[560px] px-4">
-        <Header>
-          <WeekStrip selected={selected} today={today} onSelect={setSelected} />
-          <JumpToDate selected={selected} onSelect={setSelected} />
-        </Header>
         <main className="flex flex-col gap-3 py-4">
           <DayHeader date={selected} today={today} />
           <SessionChips key={selected} date={selected} />

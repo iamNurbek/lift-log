@@ -51,8 +51,8 @@ export default function SessionChips({ date }: { date: string }) {
           className="bg-sunk flex flex-wrap items-center gap-2 rounded-[10px] px-3 py-2.5 text-[13px]"
         >
           <span className="flex-[1_1_180px]">
-            Switch to {SESSIONS[pending].label}? This clears the {logged} sets
-            logged for this day.
+            Switch to {SESSIONS[pending].label}? This clears the {logged}{' '}
+            {logged === 1 ? 'set' : 'sets'} logged for this day.
           </span>
           <button
             type="button"

@@ -71,7 +71,7 @@ describe('SessionChips', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Legs' }))
     expect(edit).not.toHaveBeenCalled()
     expect(screen.getByRole('alert')).toHaveTextContent(
-      'Switch to Legs? This clears the 1 sets logged for this day.',
+      'Switch to Legs? This clears the 1 set logged for this day.',
     )
     await userEvent.click(screen.getByRole('button', { name: 'Keep' }))
     expect(edit).not.toHaveBeenCalled()
@@ -83,6 +83,28 @@ describe('SessionChips', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Legs' }))
     await userEvent.click(screen.getByRole('button', { name: 'Switch' }))
     expectSwitchedToLegs(edit)
+  })
+
+  it('switches at once when only notes are typed, since they survive', async () => {
+    const { edit } = setup({ ...makeDay(DATE, 'cb-a'), notes: 'felt strong' })
+    await userEvent.click(screen.getByRole('button', { name: 'Legs' }))
+    expectSwitchedToLegs(edit)
+  })
+
+  it('switches at once when only cardio is typed, since it survives', async () => {
+    const { edit } = setup({
+      ...makeDay(DATE, 'cb-a'),
+      cardio: { kind: 'Run', min: 20, dist: null },
+    })
+    await userEvent.click(screen.getByRole('button', { name: 'Legs' }))
+    expectSwitchedToLegs(edit)
+  })
+
+  it('asks about the latest choice when another chip is tapped', async () => {
+    setup(withLoggedSet())
+    await userEvent.click(screen.getByRole('button', { name: 'Legs' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Cardio' }))
+    expect(screen.getByRole('alert')).toHaveTextContent('Switch to Cardio?')
   })
 
   it('does nothing when the current session is tapped', async () => {

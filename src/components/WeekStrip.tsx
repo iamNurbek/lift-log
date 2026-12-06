@@ -107,7 +107,7 @@ function WeekArrow({
       type="button"
       aria-label={label}
       onClick={onClick}
-      className="text-muted hover:bg-sunk h-[52px] w-8 flex-none rounded-lg text-xl"
+      className="text-muted hover:bg-sunk h-[52px] w-11 flex-none rounded-lg text-xl"
     >
       {children}
     </button>
