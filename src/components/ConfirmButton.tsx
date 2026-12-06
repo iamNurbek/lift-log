@@ -19,13 +19,15 @@ export default function ConfirmButton({
 
   useEffect(() => {
     if (!armed) return
-    // Safari does not focus buttons on tap, so listen on the page, not blur.
+    // Safari does not focus buttons on tap, so listen for taps as well as focus.
     const disarm = (event: Event) => {
       if (!ref.current?.contains(event.target as Node)) setArmed(false)
     }
     document.addEventListener('pointerdown', disarm)
+    document.addEventListener('focusin', disarm)
     return () => {
       document.removeEventListener('pointerdown', disarm)
+      document.removeEventListener('focusin', disarm)
     }
   }, [armed])
 

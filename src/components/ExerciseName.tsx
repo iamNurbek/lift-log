@@ -23,9 +23,11 @@ export default function ExerciseName({ name, onRename }: Props) {
         setDraft(event.target.value)
       }}
       onBlur={() => {
-        // An empty name keeps the old one.
-        if (draft.trim() === '') setDraft(name)
-        else onRename(draft)
+        const next = draft.trim()
+        // An empty name keeps the old one. Showing the trimmed text also
+        // covers a rename that changes nothing, like "Foo" to "Foo ".
+        setDraft(next === '' ? name : next)
+        if (next !== '') onRename(next)
       }}
       onKeyDown={(event) => {
         if (event.key === 'Enter') event.currentTarget.blur()

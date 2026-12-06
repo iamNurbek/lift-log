@@ -196,11 +196,10 @@ describe('ExerciseCard', () => {
 
   it('removes the last set with − Set but never goes below one', async () => {
     setup()
-    const minus = screen.getByRole('button', { name: '− Set' })
-    await userEvent.click(minus)
+    await userEvent.click(screen.getByRole('button', { name: '− Set' }))
     expect(screen.getByText('1 × 6–8')).toBeVisible()
     expect(screen.queryByLabelText('Set 2 weight')).toBeNull()
-    expect(minus).toBeDisabled()
+    expect(screen.getByRole('button', { name: '− Set' })).toBeDisabled()
   })
 
   it('renames on blur and updates last time for the new name', async () => {
@@ -295,5 +294,54 @@ describe('ExerciseCard', () => {
     }
     setup(exercise, { '2026-11-02': earlier })
     expect(screen.queryByText(/Add weight/)).toBeNull()
+  })
+
+  it('drops a trailing space after a rename that changes nothing', async () => {
+    setup()
+    const name = screen.getByLabelText(/Exercise name/)
+    await userEvent.type(name, ' ')
+    await userEvent.tab()
+    expect(name).toHaveValue('Incline DB press')
+  })
+
+  it('asks before removing a set that has numbers in it', async () => {
+    setup({
+      ...exercise,
+      sets: [
+        { w: 55, r: 8 },
+        { w: 60, r: 6 },
+      ],
+    })
+    await userEvent.click(screen.getByRole('button', { name: '− Set' }))
+    expect(screen.getByLabelText('Set 2 weight')).toHaveValue('60')
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Tap again to remove set' }),
+    )
+    expect(screen.queryByLabelText('Set 2 weight')).toBeNull()
+  })
+
+  it('lines placeholders up with the set they came from', () => {
+    const earlier = {
+      ...makeDay('2026-11-02', 'cb-a'),
+      exercises: [
+        {
+          ...exercise,
+          id: 'old',
+          sets: [
+            { w: null, r: null },
+            { w: 60, r: 10 },
+          ],
+        },
+      ],
+    }
+    setup(exercise, { '2026-11-02': earlier })
+    expect(screen.getByLabelText('Set 1 weight')).toHaveAttribute(
+      'placeholder',
+      '',
+    )
+    expect(screen.getByLabelText('Set 2 weight')).toHaveAttribute(
+      'placeholder',
+      '60',
+    )
   })
 })

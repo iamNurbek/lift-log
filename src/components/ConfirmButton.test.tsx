@@ -38,4 +38,11 @@ describe('ConfirmButton', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Remove' }))
     expect(onConfirm).not.toHaveBeenCalled()
   })
+
+  it('disarms when focus moves away by keyboard', async () => {
+    setup()
+    await userEvent.click(screen.getByRole('button', { name: 'Remove' }))
+    await userEvent.tab()
+    expect(screen.getByRole('button', { name: 'Remove' })).toBeVisible()
+  })
 })

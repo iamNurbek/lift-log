@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { makeDay } from './factory'
 import { formatSets, lastFor } from './history'
 import type { DayLog, SetEntry } from './types'
 
@@ -34,6 +35,29 @@ const days = Object.fromEntries(
 )
 
 describe('lastFor', () => {
+  it('keeps set positions in slots, including unlogged sets', () => {
+    const day = {
+      ...makeDay('2026-11-02', 'cb-a'),
+      exercises: [
+        {
+          id: 'a',
+          name: 'Press',
+          target: '8',
+          sets: [
+            { w: null, r: null },
+            { w: 60, r: 10 },
+          ],
+        },
+      ],
+    }
+    const last = lastFor({ [day.date]: day }, 'Press', '2026-11-09')
+    expect(last?.sets).toEqual([{ w: 60, r: 10 }])
+    expect(last?.slots).toEqual([
+      { w: null, r: null },
+      { w: 60, r: 10 },
+    ])
+  })
+
   it('ignores the viewed date and anything after it', () => {
     expect(lastFor(days, 'Lat pulldown', '2026-11-23')?.date).toBe('2026-11-16')
   })

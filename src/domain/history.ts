@@ -5,6 +5,8 @@ export interface LastTime {
   date: string
   /** Only the sets that had a weight or reps logged, in order. */
   sets: SetEntry[]
+  /** Every set in its original position, so set 3 lines up with set 3. */
+  slots: SetEntry[]
 }
 
 const normalize = (name: string) => name.trim().toLowerCase()
@@ -32,7 +34,12 @@ export function lastFor(
     const exercise = day.exercises.find(
       (e) => normalize(e.name) === key && e.sets.some(isLogged),
     )
-    if (exercise) latest = { date, sets: exercise.sets.filter(isLogged) }
+    if (exercise)
+      latest = {
+        date,
+        sets: exercise.sets.filter(isLogged),
+        slots: exercise.sets,
+      }
   }
   return latest
 }

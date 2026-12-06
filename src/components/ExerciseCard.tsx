@@ -1,4 +1,4 @@
-import { formatSets, lastFor } from '../domain/history'
+import { formatSets, isLogged, lastFor } from '../domain/history'
 import { shortDate } from '../domain/format'
 import { progressionHint } from '../domain/progression'
 import type { ExerciseLog } from '../domain/types'
@@ -15,6 +15,11 @@ interface Props {
 export default function ExerciseCard({ date, exercise }: Props) {
   const { days, edit } = useLog()
   const last = lastFor(days, exercise.name, date)
+  const lastSet = exercise.sets.at(-1)
+  const lastSetLogged = lastSet !== undefined && isLogged(lastSet)
+  const removeSet = () => {
+    edit(date, { type: 'removeSet', exerciseId: exercise.id })
+  }
   const hint = progressionHint(last, exercise.sets.length, exercise.target)
 
   return (
@@ -76,7 +81,7 @@ export default function ExerciseCard({ date, exercise }: Props) {
                 label={`Set ${String(number)} weight`}
                 unit="lb"
                 inputMode="decimal"
-                placeholder={String(last?.sets[index]?.w ?? '')}
+                placeholder={String(last?.slots[index]?.w ?? '')}
                 onChange={setValue('w')}
               />
               <span className="text-muted text-center">×</span>
@@ -85,7 +90,7 @@ export default function ExerciseCard({ date, exercise }: Props) {
                 label={`Set ${String(number)} reps`}
                 unit="reps"
                 inputMode="numeric"
-                placeholder={String(last?.sets[index]?.r ?? '')}
+                placeholder={String(last?.slots[index]?.r ?? '')}
                 onChange={setValue('r')}
               />
             </div>
@@ -100,14 +105,22 @@ export default function ExerciseCard({ date, exercise }: Props) {
         >
           + Set
         </FooterButton>
-        <FooterButton
-          disabled={exercise.sets.length <= 1}
-          onClick={() => {
-            edit(date, { type: 'removeSet', exerciseId: exercise.id })
-          }}
-        >
-          − Set
-        </FooterButton>
+        {lastSetLogged ? (
+          // Removing drops typed numbers, so ask first.
+          <ConfirmButton
+            label="− Set"
+            armedLabel="Tap again to remove set"
+            disabled={exercise.sets.length <= 1}
+            onConfirm={removeSet}
+          />
+        ) : (
+          <FooterButton
+            disabled={exercise.sets.length <= 1}
+            onClick={removeSet}
+          >
+            − Set
+          </FooterButton>
+        )}
         <span className="flex-1" />
         <ConfirmButton
           label="Remove"
