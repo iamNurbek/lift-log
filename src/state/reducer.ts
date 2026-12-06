@@ -75,11 +75,7 @@ export function dayReducer(day: DayLog, action: DayAction): DayLog {
     case 'addSet':
       return updateExercise(day, action.exerciseId, (exercise) => ({
         ...exercise,
-        // Same weight as the set before, reps left to fill in.
-        sets: [
-          ...exercise.sets,
-          { w: exercise.sets.at(-1)?.w ?? null, r: null },
-        ],
+        sets: [...exercise.sets, { w: null, r: null }],
       }))
 
     case 'removeSet':
