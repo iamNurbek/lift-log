@@ -2,6 +2,7 @@ import { useState } from 'react'
 import DayHeader from './components/DayHeader'
 import Header from './components/Header'
 import JumpToDate from './components/JumpToDate'
+import SessionChips from './components/SessionChips'
 import WeekStrip from './components/WeekStrip'
 import { todayYmd } from './domain/dates'
 import { LogProvider } from './state/LogProvider'
@@ -19,6 +20,7 @@ function App() {
         </Header>
         <main className="flex flex-col gap-3 py-4">
           <DayHeader date={selected} today={today} />
+          <SessionChips key={selected} date={selected} />
         </main>
       </div>
     </LogProvider>
