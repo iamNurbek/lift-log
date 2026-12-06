@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import DayHeader from './components/DayHeader'
 import Header from './components/Header'
 import JumpToDate from './components/JumpToDate'
 import WeekStrip from './components/WeekStrip'
@@ -16,6 +17,9 @@ function App() {
           <WeekStrip selected={selected} today={today} onSelect={setSelected} />
           <JumpToDate selected={selected} onSelect={setSelected} />
         </Header>
+        <main className="flex flex-col gap-3 py-4">
+          <DayHeader date={selected} today={today} />
+        </main>
       </div>
     </LogProvider>
   )
