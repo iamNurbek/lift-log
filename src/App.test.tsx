@@ -3,10 +3,10 @@ import { describe, expect, it } from 'vitest'
 import App from './App'
 
 describe('App', () => {
-  it('renders the app title', () => {
+  it('renders the app title once saved days have loaded', async () => {
     render(<App />)
     expect(
-      screen.getByRole('heading', { level: 1, name: 'Lift Log' }),
+      await screen.findByRole('heading', { level: 1, name: 'Lift Log' }),
     ).toBeInTheDocument()
   })
 })
