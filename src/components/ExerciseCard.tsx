@@ -76,6 +76,44 @@ export default function ExerciseCard({ date, exercise }: Props) {
           )
         })}
       </div>
+      <div className="flex gap-1">
+        <FooterButton
+          onClick={() => {
+            edit(date, { type: 'addSet', exerciseId: exercise.id })
+          }}
+        >
+          + Set
+        </FooterButton>
+        <FooterButton
+          disabled={exercise.sets.length <= 1}
+          onClick={() => {
+            edit(date, { type: 'removeSet', exerciseId: exercise.id })
+          }}
+        >
+          − Set
+        </FooterButton>
+      </div>
     </section>
+  )
+}
+
+function FooterButton({
+  onClick,
+  disabled,
+  children,
+}: {
+  onClick: () => void
+  disabled?: boolean
+  children: string
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={disabled}
+      className="text-muted hover:text-ink disabled:hover:text-muted min-h-11 rounded-lg px-3 text-[13px] font-medium disabled:opacity-40"
+    >
+      {children}
+    </button>
   )
 }

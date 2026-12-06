@@ -183,4 +183,21 @@ describe('ExerciseCard', () => {
       '',
     )
   })
+
+  it('adds an empty set with + Set', async () => {
+    setup()
+    await userEvent.click(screen.getByRole('button', { name: '+ Set' }))
+    expect(screen.getByText('3 × 6–8')).toBeVisible()
+    expect(screen.getByLabelText('Set 3 weight')).toHaveValue('')
+    expect(screen.getByLabelText('Set 3 reps')).toHaveValue('')
+  })
+
+  it('removes the last set with − Set but never goes below one', async () => {
+    setup()
+    const minus = screen.getByRole('button', { name: '− Set' })
+    await userEvent.click(minus)
+    expect(screen.getByText('1 × 6–8')).toBeVisible()
+    expect(screen.queryByLabelText('Set 2 weight')).toBeNull()
+    expect(minus).toBeDisabled()
+  })
 })
