@@ -24,7 +24,7 @@ export default function ExerciseCard({ date, exercise }: Props) {
 
   return (
     <section className="border-line bg-surface flex flex-col gap-2 rounded-xl border px-3 pt-3 pb-2.5">
-      <div className="flex items-start gap-2">
+      <div className="flex items-center gap-2">
         <ExerciseName
           name={exercise.name}
           onRename={(name) => {
@@ -35,7 +35,7 @@ export default function ExerciseCard({ date, exercise }: Props) {
             })
           }}
         />
-        <span className="bg-sunk font-num text-muted mt-0.5 flex-none rounded-md px-1.5 py-0.5 text-xs whitespace-nowrap">
+        <span className="bg-sunk font-num text-muted flex-none rounded-md px-1.5 py-0.5 text-xs whitespace-nowrap">
           {exercise.sets.length} × {exercise.target}
         </span>
       </div>

@@ -32,7 +32,7 @@ export default function ExerciseName({ name, onRename }: Props) {
       onKeyDown={(event) => {
         if (event.key === 'Enter') event.currentTarget.blur()
       }}
-      className="font-display hover:border-muted focus:border-accent min-w-0 flex-1 border-b border-dashed border-transparent bg-transparent text-xl leading-tight font-bold uppercase"
+      className="font-display hover:border-muted focus:border-accent min-h-11 min-w-0 flex-1 border-b border-dashed border-transparent bg-transparent text-xl leading-tight font-bold uppercase"
     />
   )
 }
