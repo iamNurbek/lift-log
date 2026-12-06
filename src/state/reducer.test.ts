@@ -60,15 +60,11 @@ describe('dayReducer set edits', () => {
     expect(setsOf(result, 'press')?.[0]).toEqual({ w: null, r: 8 })
   })
 
-  it('adds a set with the previous weight and empty reps', () => {
-    const weighted = dayReducer(day, { type: 'addSet', exerciseId: 'press' })
-    const bodyweight = dayReducer(day, {
-      type: 'addSet',
-      exerciseId: 'pullups',
-    })
+  it('adds an empty set without copying the previous weight', () => {
+    const result = dayReducer(day, { type: 'addSet', exerciseId: 'press' })
 
-    expect(setsOf(weighted, 'press')?.at(-1)).toEqual({ w: 55, r: null })
-    expect(setsOf(bodyweight, 'pullups')?.at(-1)).toEqual({ w: null, r: null })
+    expect(setsOf(result, 'press')).toHaveLength(3)
+    expect(setsOf(result, 'press')?.at(-1)).toEqual({ w: null, r: null })
   })
 
   it('removes the last set', () => {
