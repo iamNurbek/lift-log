@@ -1,4 +1,5 @@
 import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { makeDay } from '../domain/factory'
 import { LogContext, type Log } from '../state/logContext'
@@ -6,7 +7,7 @@ import DaySummary from './DaySummary'
 
 const DATE = '2026-11-09'
 
-function setup(logged: number) {
+function setup(logged: number, saved = false) {
   const base = makeDay(DATE, 'cb-a')
   const day = {
     ...base,
@@ -21,11 +22,12 @@ function setup(logged: number) {
       },
     ],
   }
+  const clearDay = vi.fn()
   const log: Log = {
-    days: {},
+    days: saved ? { [DATE]: day } : {},
     view: () => day,
     edit: vi.fn(),
-    clearDay: vi.fn(),
+    clearDay,
     status: null,
   }
   render(
@@ -33,6 +35,7 @@ function setup(logged: number) {
       <DaySummary date={DATE} />
     </LogContext>,
   )
+  return { clearDay }
 }
 
 describe('DaySummary', () => {
@@ -49,5 +52,22 @@ describe('DaySummary', () => {
   it('uses the singular for one set', () => {
     setup(1)
     expect(screen.getByText(/set logged/)).toHaveTextContent('1 set logged')
+  })
+
+  it('hides Clear this day until the day is saved', () => {
+    setup(2)
+    expect(screen.queryByRole('button', { name: 'Clear this day' })).toBeNull()
+  })
+
+  it('clears the day after a second tap', async () => {
+    const { clearDay } = setup(2, true)
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Clear this day' }),
+    )
+    expect(clearDay).not.toHaveBeenCalled()
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Tap again to clear this day' }),
+    )
+    expect(clearDay).toHaveBeenCalledWith(DATE)
   })
 })
