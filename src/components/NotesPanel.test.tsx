@@ -1,28 +1,47 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { useState } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 import { makeDay } from '../domain/factory'
+import { dayReducer } from '../state/reducer'
 import { LogContext, type Log } from '../state/logContext'
 import Exercises from './Exercises'
 import NotesPanel from './NotesPanel'
 
 const DATE = '2026-11-09'
 
-function setup(type: 'cb-a' | 'rest' = 'cb-a', notes = '') {
-  const edit = vi.fn()
+// Applies edits with the real reducer so the stored notes change as typed.
+function Harness({
+  type,
+  notes,
+  spy,
+}: {
+  type: 'cb-a' | 'rest'
+  notes: string
+  spy: Log['edit']
+}) {
+  const [day, setDay] = useState({ ...makeDay(DATE, type), notes })
   const log: Log = {
     days: {},
-    view: () => ({ ...makeDay(DATE, type), notes }),
-    edit,
+    view: () => day,
+    edit: (date, action) => {
+      spy(date, action)
+      setDay((current) => dayReducer(current, action))
+    },
     clearDay: vi.fn(),
     status: null,
   }
-  render(
+  return (
     <LogContext value={log}>
       <Exercises date={DATE} />
       <NotesPanel date={DATE} />
-    </LogContext>,
+    </LogContext>
   )
+}
+
+function setup(type: 'cb-a' | 'rest' = 'cb-a', notes = '') {
+  const edit = vi.fn()
+  render(<Harness type={type} notes={notes} spy={edit} />)
   return { edit }
 }
 
@@ -37,8 +56,9 @@ describe('NotesPanel', () => {
     await userEvent.type(screen.getByLabelText('Notes'), 'a ')
     expect(edit).toHaveBeenLastCalledWith(DATE, {
       type: 'setNotes',
-      notes: ' ',
+      notes: 'a ',
     })
+    expect(screen.getByLabelText('Notes')).toHaveValue('a ')
   })
 })
 
