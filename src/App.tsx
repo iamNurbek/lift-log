@@ -1,9 +1,12 @@
 import { useEffect, useState } from 'react'
 import AddExercise from './components/AddExercise'
+import CardioPanel from './components/CardioPanel'
 import DayHeader from './components/DayHeader'
+import DaySummary from './components/DaySummary'
 import Exercises from './components/Exercises'
 import Header from './components/Header'
 import JumpToDate from './components/JumpToDate'
+import NotesPanel from './components/NotesPanel'
 import SessionChips from './components/SessionChips'
 import WeekStrip from './components/WeekStrip'
 import { todayYmd } from './domain/dates'
@@ -40,6 +43,9 @@ function App() {
           <SessionChips key={selected} date={selected} />
           <Exercises date={selected} />
           <AddExercise date={selected} />
+          <CardioPanel date={selected} />
+          <NotesPanel date={selected} />
+          <DaySummary date={selected} />
         </main>
       </div>
     </LogProvider>
