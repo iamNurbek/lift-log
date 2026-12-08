@@ -31,6 +31,7 @@ function Harness({
     clearDay: vi.fn(),
     exportAll: vi.fn(),
     importAll: vi.fn(),
+    restorePrevious: vi.fn(),
     status: null,
   }
   return (

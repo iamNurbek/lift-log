@@ -163,6 +163,7 @@ describe('export and import', () => {
     await storage.importAll(file({ [other.date]: other }))
 
     expect(localStorage.getItem(`${KEY}:before-import`)).toBe(before)
+    expect(await storage.previous()).toBe(before)
   })
 
   it('says so when the file is from a newer version', async () => {

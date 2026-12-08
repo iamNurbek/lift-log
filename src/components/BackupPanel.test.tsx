@@ -7,6 +7,7 @@ import BackupPanel from './BackupPanel'
 function setup(
   exportAll: Log['exportAll'] = vi.fn(),
   importAll: Log['importAll'] = vi.fn(),
+  restorePrevious: Log['restorePrevious'] = vi.fn(),
 ) {
   const log: Log = {
     days: {},
@@ -15,6 +16,7 @@ function setup(
     clearDay: vi.fn(),
     exportAll,
     importAll,
+    restorePrevious,
     status: null,
   }
   render(
@@ -117,5 +119,22 @@ describe('BackupPanel', () => {
       'newer version',
     )
     expect(screen.queryByRole('status')).toBeNull()
+  })
+
+  it('restores the previous log after a second tap', async () => {
+    const restorePrevious = vi.fn(() => Promise.resolve())
+    setup(undefined, undefined, restorePrevious)
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Restore previous log' }),
+    )
+    expect(restorePrevious).not.toHaveBeenCalled()
+    await userEvent.click(
+      screen.getByRole('button', {
+        name: 'Swap back to the log before the last import?',
+      }),
+    )
+    expect((await screen.findByRole('status')).textContent).toBe(
+      'Previous log restored.',
+    )
   })
 })

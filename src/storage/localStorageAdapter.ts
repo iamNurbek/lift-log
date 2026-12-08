@@ -93,6 +93,7 @@ export const localStorageAdapter: LogStorage = {
       }
       return JSON.stringify(migrate(raw))
     }),
+  previous: () => attempt(() => localStorage.getItem(BEFORE_IMPORT)),
   importAll: async (json) => {
     const imported = readBackup(json)
     // If there is no room for the old log, nothing is replaced.

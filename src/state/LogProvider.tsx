@@ -231,9 +231,24 @@ export function LogProvider({
     report()
   }
 
+  const restorePrevious = async () => {
+    const json = await storage.previous()
+    if (json === null) throw new Error('No earlier log was kept.')
+    await importAll(json)
+  }
+
   return (
     <LogContext
-      value={{ days, view, edit, clearDay, exportAll, importAll, status }}
+      value={{
+        days,
+        view,
+        edit,
+        clearDay,
+        exportAll,
+        importAll,
+        restorePrevious,
+        status,
+      }}
     >
       {children}
     </LogContext>

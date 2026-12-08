@@ -11,6 +11,7 @@ function renderWith(status: SaveStatus | null) {
     clearDay: vi.fn(),
     exportAll: vi.fn(),
     importAll: vi.fn(),
+    restorePrevious: vi.fn(),
     status,
   }
   render(
