@@ -48,7 +48,7 @@ export default function WeekStrip({ selected, today, onSelect }: Props) {
               }`}
             >
               <span
-                className={`text-[10px] tracking-[0.08em] uppercase ${isSelected ? '' : 'text-muted'}`}
+                className={`text-[11px] tracking-[0.08em] uppercase ${isSelected ? '' : 'text-muted'}`}
               >
                 {weekdayShort(date)}
               </span>
@@ -58,7 +58,7 @@ export default function WeekStrip({ selected, today, onSelect }: Props) {
                 {Number(date.slice(8))}
               </span>
               <span
-                className={`flex max-w-full items-center gap-0.5 text-[9px] whitespace-nowrap ${
+                className={`flex max-w-full items-center gap-0.5 text-[11px] whitespace-nowrap ${
                   isSelected
                     ? ''
                     : done
