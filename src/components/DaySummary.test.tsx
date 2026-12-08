@@ -28,6 +28,8 @@ function setup(logged: number, saved = false) {
     view: () => day,
     edit: vi.fn(),
     clearDay,
+    exportAll: vi.fn(),
+    importAll: vi.fn(),
     status: null,
   }
   render(

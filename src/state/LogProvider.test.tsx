@@ -242,4 +242,57 @@ describe('LogProvider', () => {
     await wait(700)
     expect(log.current.status).toBe('Saved')
   })
+
+  it('saves pending edits before exporting', async () => {
+    const { log, storage, note } = await setup()
+    storage.exportAll.mockResolvedValue('{}')
+    note(MON, 'late')
+    await act(() => log.current.exportAll())
+    expect(storage.saveDay).toHaveBeenCalledOnce()
+    expect(storage.exportAll).toHaveBeenCalledAfter(storage.saveDay)
+  })
+
+  it('refuses to export when a pending edit could not be saved', async () => {
+    const { log, storage, note } = await setup()
+    storage.saveDay.mockRejectedValueOnce(new Error('blocked'))
+    note(MON, 'late')
+    await expect(act(() => log.current.exportAll())).rejects.toThrow(
+      'not saved',
+    )
+    expect(storage.exportAll).not.toHaveBeenCalled()
+  })
+
+  it('saves pending edits, then shows the imported days', async () => {
+    const { log, storage, note } = await setup()
+    storage.importAll.mockResolvedValue({
+      version: 1,
+      days: { [TUE]: makeDay(TUE, 'legs') },
+    })
+    note(MON, 'late')
+    await act(() => log.current.importAll('{}'))
+
+    expect(storage.saveDay).toHaveBeenCalledOnce()
+    expect(Object.keys(log.current.days)).toEqual([TUE])
+  })
+
+  it('keeps the current log when the file is refused', async () => {
+    const { log, storage, note } = await setup()
+    storage.importAll.mockRejectedValue(new Error('damaged'))
+    note(MON, 'keep')
+    await expect(act(() => log.current.importAll('x'))).rejects.toThrow(
+      'damaged',
+    )
+
+    expect(log.current.days[MON]?.notes).toBe('keep')
+  })
+
+  it('refuses to import while an edit is unsaved', async () => {
+    const { log, storage, note } = await setup()
+    storage.saveDay.mockRejectedValueOnce(new Error('blocked'))
+    note(MON, 'late')
+    await expect(act(() => log.current.importAll('{}'))).rejects.toThrow(
+      'not saved',
+    )
+    expect(storage.importAll).not.toHaveBeenCalled()
+  })
 })

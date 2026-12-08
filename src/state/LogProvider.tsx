@@ -61,13 +61,13 @@ export function LogProvider({
   }
 
   // Writes whatever the date holds now. A date with no day was cleared.
-  // shortcut: assumes a write settles at once, as localStorage does. Track
-  // writes in flight before adding a server adapter.
-  const write = (date: string) => {
+  // shortcut: writes to one date are not serialized, so a flush can overlap a
+  // timer write still in flight. Queue them per date before adding a server adapter.
+  const write = (date: string): Promise<void> => {
     timers.current.delete(date)
     const day = latest.current[date]
     const done = day ? storage.saveDay(day) : storage.deleteDay(date)
-    done.then(
+    return done.then(
       () => {
         failed.current.delete(date)
         report()
@@ -85,11 +85,15 @@ export function LogProvider({
     new Set([...timers.current.keys(), ...failed.current.keys()])
 
   // Writes everything not yet stored, including days whose save failed.
+  const flushNow = () =>
+    Promise.all(
+      [...unwritten()].map((date) => {
+        cancel(date)
+        return write(date)
+      }),
+    )
   const flush = useEffectEvent(() => {
-    for (const date of unwritten()) {
-      cancel(date)
-      write(date)
-    }
+    void flushNow()
   })
 
   // Locking the phone or closing the tab must not lose the last 700 ms.
@@ -168,7 +172,7 @@ export function LogProvider({
     timers.current.set(
       date,
       window.setTimeout(() => {
-        write(date)
+        void write(date)
       }, SAVE_DELAY),
     )
     report()
@@ -182,11 +186,41 @@ export function LogProvider({
         Object.entries(latest.current).filter(([key]) => key !== date),
       ),
     )
-    write(date)
+    void write(date)
+  }
+
+  // The last 700 ms of edits are still in memory, so write them first. A file
+  // that silently lacks them would look like a good backup, so refuse.
+  const exportAll = async () => {
+    await flushNow()
+    if (failed.current.size > 0) {
+      throw new Error(
+        'Some edits are not saved yet, so the backup would miss them.',
+      )
+    }
+    return storage.exportAll()
+  }
+
+  // Pending edits are written first so a refused file loses nothing.
+  const importAll = async (json: string) => {
+    await flushNow()
+    if (failed.current.size > 0) {
+      throw new Error(
+        'Some edits are not saved yet, so importing would lose them.',
+      )
+    }
+    const state = await storage.importAll(json)
+    failed.current.clear()
+    for (const date of [...timers.current.keys()]) cancel(date)
+    drafts.clear()
+    update(state.days)
+    report()
   }
 
   return (
-    <LogContext value={{ days, view, edit, clearDay, status }}>
+    <LogContext
+      value={{ days, view, edit, clearDay, exportAll, importAll, status }}
+    >
       {children}
     </LogContext>
   )

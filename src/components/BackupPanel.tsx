@@ -1,0 +1,87 @@
+import { useRef, useState } from 'react'
+import { todayYmd } from '../domain/dates'
+import { useLog } from '../state/logContext'
+import ConfirmButton from './ConfirmButton'
+
+export default function BackupPanel() {
+  const { exportAll, importAll } = useLog()
+  const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(
+    null,
+  )
+  const picker = useRef<HTMLInputElement>(null)
+
+  const upload = async (file: File | undefined) => {
+    if (!file) return
+    setMessage(null)
+    try {
+      await importAll(await file.text())
+      setMessage({ ok: true, text: 'Backup restored.' })
+    } catch (e) {
+      setMessage({
+        ok: false,
+        text: e instanceof Error ? e.message : "Couldn't read that file.",
+      })
+    }
+  }
+
+  const download = async () => {
+    try {
+      const json = await exportAll()
+      const url = URL.createObjectURL(
+        new Blob([json], { type: 'application/json' }),
+      )
+      const link = document.createElement('a')
+      link.href = url
+      link.download = `lift-log-${todayYmd()}.json`
+      link.click()
+      // Safari can cancel the download if the URL is revoked at once.
+      setTimeout(() => {
+        URL.revokeObjectURL(url)
+      }, 1000)
+      setMessage(null)
+    } catch (e) {
+      setMessage({
+        ok: false,
+        text: e instanceof Error ? e.message : "Couldn't export the log.",
+      })
+    }
+  }
+
+  return (
+    <div className="flex flex-col items-start gap-1">
+      <button
+        type="button"
+        onClick={() => {
+          void download()
+        }}
+        className="text-muted hover:text-ink min-h-11 rounded-lg text-[13px] font-medium"
+      >
+        Export backup
+      </button>
+      <ConfirmButton
+        label="Import backup"
+        armedLabel="Replace everything with a file?"
+        onConfirm={() => picker.current?.click()}
+      />
+      <input
+        ref={picker}
+        type="file"
+        accept="application/json,.json"
+        aria-label="Backup file"
+        hidden
+        onChange={(e) => {
+          void upload(e.target.files?.[0])
+          e.target.value = ''
+        }}
+      />
+      {message && (
+        <p
+          role={message.ok ? 'status' : 'alert'}
+          className={`text-[13px] ${message.ok ? 'text-muted' : 'text-danger'}`}
+        >
+          {message.text}
+        </p>
+      )}
+    </div>
+  )
+}

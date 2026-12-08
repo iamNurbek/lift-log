@@ -15,6 +15,8 @@ function setup(day: DayLog = makeDay(DATE, 'cb-a')) {
     view: () => day,
     edit,
     clearDay: vi.fn(),
+    exportAll: vi.fn(),
+    importAll: vi.fn(),
     status: null,
   }
   render(

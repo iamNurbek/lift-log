@@ -9,6 +9,8 @@ function renderWith(status: SaveStatus | null) {
     view: vi.fn(),
     edit: vi.fn(),
     clearDay: vi.fn(),
+    exportAll: vi.fn(),
+    importAll: vi.fn(),
     status,
   }
   render(
