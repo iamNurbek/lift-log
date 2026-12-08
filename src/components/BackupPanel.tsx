@@ -48,13 +48,13 @@ export default function BackupPanel() {
   }
 
   return (
-    <div className="flex flex-col items-start gap-1">
+    <div className="flex flex-wrap items-center">
       <button
         type="button"
         onClick={() => {
           void download()
         }}
-        className="text-muted hover:text-ink min-h-11 rounded-lg text-[13px] font-medium"
+        className="text-muted hover:text-ink min-h-11 rounded-lg px-3 text-[13px] font-medium"
       >
         Export backup
       </button>
@@ -77,7 +77,7 @@ export default function BackupPanel() {
       {message && (
         <p
           role={message.ok ? 'status' : 'alert'}
-          className={`text-[13px] ${message.ok ? 'text-muted' : 'text-danger'}`}
+          className={`basis-full px-3 text-[13px] ${message.ok ? 'text-muted' : 'text-danger'}`}
         >
           {message.text}
         </p>

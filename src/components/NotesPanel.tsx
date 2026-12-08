@@ -23,7 +23,7 @@ export default function NotesPanel({ date }: { date: string }) {
           setText(event.target.value)
           edit(date, { type: 'setNotes', notes: event.target.value })
         }}
-        className="bg-sunk focus:border-accent focus:bg-surface w-full resize-y rounded-lg border border-transparent p-2.5 text-base"
+        className="bg-sunk focus:border-accent focus:bg-surface placeholder:text-muted w-full resize-y rounded-lg border border-transparent p-2.5 text-base"
       />
     </section>
   )

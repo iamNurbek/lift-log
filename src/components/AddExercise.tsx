@@ -27,7 +27,7 @@ export default function AddExercise({ date }: { date: string }) {
         }}
         placeholder="Add an exercise (e.g. Face pull)"
         aria-label="New exercise name"
-        className="border-line bg-surface focus:border-accent min-h-11 min-w-0 flex-1 rounded-lg border px-3 text-base"
+        className="border-line bg-surface focus:border-accent placeholder:text-muted min-h-11 min-w-0 flex-1 rounded-lg border px-3 text-base"
       />
       <button
         type="submit"
