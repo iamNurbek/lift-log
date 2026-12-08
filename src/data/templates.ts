@@ -6,7 +6,7 @@ export interface ExerciseTemplate {
   target: string
 }
 
-export interface SessionTemplate {
+interface SessionTemplate {
   label: string
   short: string
   exercises: readonly ExerciseTemplate[]

@@ -4,7 +4,13 @@ import {
   type ExerciseTemplate,
 } from '../data/templates'
 import { isLogged } from './history'
-import type { DayLog, ExerciseLog, SessionType } from './types'
+import type {
+  CardioLog,
+  DayLog,
+  ExerciseLog,
+  SessionType,
+  SetEntry,
+} from './types'
 
 /**
  * A unique id for an exercise. crypto.randomUUID() only exists on https and
@@ -24,8 +30,16 @@ const makeExercise = ({
   id: newId(),
   name,
   target,
-  // A new object per set, so editing one never changes another.
-  sets: Array.from({ length: sets }, () => ({ w: null, r: null })),
+  sets: Array.from({ length: sets }, blankSet),
+})
+
+/** A new object per call, so editing one set never changes another. */
+export const blankSet = (): SetEntry => ({ w: null, r: null })
+
+export const blankCardio = (): CardioLog => ({
+  kind: DEFAULT_CARDIO_KIND,
+  min: null,
+  dist: null,
 })
 
 /** A blank day built from a session template. */
@@ -34,10 +48,7 @@ export function makeDay(date: string, type: SessionType): DayLog {
     date,
     type,
     exercises: SESSIONS[type].exercises.map(makeExercise),
-    cardio:
-      type === 'cardio'
-        ? { kind: DEFAULT_CARDIO_KIND, min: null, dist: null }
-        : null,
+    cardio: type === 'cardio' ? blankCardio() : null,
     notes: '',
     // 0 means never edited.
     updatedAt: 0,

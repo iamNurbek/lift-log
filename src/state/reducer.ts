@@ -1,4 +1,5 @@
-import { DEFAULT_CARDIO_KIND, NEW_EXERCISE_DEFAULTS } from '../data/templates'
+import { NEW_EXERCISE_DEFAULTS } from '../data/templates'
+import { blankCardio, blankSet } from '../domain/factory'
 import type { CardioLog, DayLog, ExerciseLog, SetEntry } from '../domain/types'
 
 export type DayAction =
@@ -75,7 +76,7 @@ export function dayReducer(day: DayLog, action: DayAction): DayLog {
     case 'addSet':
       return updateExercise(day, action.exerciseId, (exercise) => ({
         ...exercise,
-        sets: [...exercise.sets, { w: null, r: null }],
+        sets: [...exercise.sets, blankSet()],
       }))
 
     case 'removeSet':
@@ -92,10 +93,7 @@ export function dayReducer(day: DayLog, action: DayAction): DayLog {
         id: action.exerciseId,
         name,
         target: NEW_EXERCISE_DEFAULTS.target,
-        sets: Array.from({ length: NEW_EXERCISE_DEFAULTS.sets }, () => ({
-          w: null,
-          r: null,
-        })),
+        sets: Array.from({ length: NEW_EXERCISE_DEFAULTS.sets }, blankSet),
       }
       return { ...day, exercises: [...day.exercises, exercise] }
     }
@@ -128,12 +126,7 @@ export function dayReducer(day: DayLog, action: DayAction): DayLog {
       }
 
     case 'addCardio':
-      return day.cardio
-        ? day
-        : {
-            ...day,
-            cardio: { kind: DEFAULT_CARDIO_KIND, min: null, dist: null },
-          }
+      return day.cardio ? day : { ...day, cardio: blankCardio() }
 
     case 'removeCardio':
       // A cardio session is its cardio block, so it can't be removed.
