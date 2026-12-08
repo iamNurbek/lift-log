@@ -3,6 +3,8 @@ import { isComplete, isNewer, migrate } from './migrate'
 import type { LogStorage } from './types'
 
 const KEY = 'liftlog:v1'
+// The log as it was just before the last import. One copy, replaced each time.
+const BEFORE_IMPORT = `${KEY}:before-import`
 
 type Days = PersistedState['days']
 
@@ -93,6 +95,11 @@ export const localStorageAdapter: LogStorage = {
     }),
   importAll: async (json) => {
     const imported = readBackup(json)
+    // If there is no room for the old log, nothing is replaced.
+    await attempt(() => {
+      const text = localStorage.getItem(KEY)
+      if (text !== null) localStorage.setItem(BEFORE_IMPORT, text)
+    })
     return change(() => imported)
   },
 }

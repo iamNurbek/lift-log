@@ -3,6 +3,9 @@ import { todayYmd } from '../domain/dates'
 import { useLog } from '../state/logContext'
 import ConfirmButton from './ConfirmButton'
 
+// A real log is well under 1 MB. Anything this big is the wrong file.
+const MAX_BACKUP_BYTES = 5_000_000
+
 export default function BackupPanel() {
   const { exportAll, importAll } = useLog()
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(
@@ -13,9 +16,16 @@ export default function BackupPanel() {
   const upload = async (file: File | undefined) => {
     if (!file) return
     setMessage(null)
+    if (file.size > MAX_BACKUP_BYTES) {
+      setMessage({ ok: false, text: 'That file is too big to be a backup.' })
+      return
+    }
     try {
       await importAll(await file.text())
-      setMessage({ ok: true, text: 'Backup restored.' })
+      setMessage({
+        ok: true,
+        text: 'Backup restored. The old log was kept in this browser.',
+      })
     } catch (e) {
       setMessage({
         ok: false,
