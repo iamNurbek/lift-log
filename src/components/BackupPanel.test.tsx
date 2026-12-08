@@ -28,11 +28,14 @@ describe('BackupPanel', () => {
   afterEach(() => {
     vi.restoreAllMocks()
     vi.unstubAllGlobals()
+    vi.useRealTimers()
   })
 
   it('downloads the exported log as a dated json file', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
     const create = vi.fn(() => 'blob:backup')
-    vi.stubGlobal('URL', { createObjectURL: create, revokeObjectURL: vi.fn() })
+    const revoke = vi.fn()
+    vi.stubGlobal('URL', { createObjectURL: create, revokeObjectURL: revoke })
     let name = ''
     vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (
       this: HTMLAnchorElement,
@@ -45,6 +48,9 @@ describe('BackupPanel', () => {
 
     expect(name).toMatch(/^lift-log-\d{4}-\d{2}-\d{2}\.json$/)
     expect(create).toHaveBeenCalledOnce()
+    expect(revoke).not.toHaveBeenCalled()
+    vi.runAllTimers()
+    expect(revoke).toHaveBeenCalledWith('blob:backup')
     expect(screen.queryByRole('alert')).toBeNull()
   })
 

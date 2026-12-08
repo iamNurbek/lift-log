@@ -285,4 +285,14 @@ describe('LogProvider', () => {
 
     expect(log.current.days[MON]?.notes).toBe('keep')
   })
+
+  it('refuses to import while an edit is unsaved', async () => {
+    const { log, storage, note } = await setup()
+    storage.saveDay.mockRejectedValueOnce(new Error('blocked'))
+    note(MON, 'late')
+    await expect(act(() => log.current.importAll('{}'))).rejects.toThrow(
+      'not saved',
+    )
+    expect(storage.importAll).not.toHaveBeenCalled()
+  })
 })

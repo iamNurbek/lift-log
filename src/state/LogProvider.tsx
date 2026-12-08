@@ -61,8 +61,8 @@ export function LogProvider({
   }
 
   // Writes whatever the date holds now. A date with no day was cleared.
-  // shortcut: assumes a write settles at once, as localStorage does. Track
-  // writes in flight before adding a server adapter.
+  // shortcut: writes to one date are not serialized, so a flush can overlap a
+  // timer write still in flight. Queue them per date before adding a server adapter.
   const write = (date: string): Promise<void> => {
     timers.current.delete(date)
     const day = latest.current[date]
@@ -204,6 +204,11 @@ export function LogProvider({
   // Pending edits are written first so a refused file loses nothing.
   const importAll = async (json: string) => {
     await flushNow()
+    if (failed.current.size > 0) {
+      throw new Error(
+        'Some edits are not saved yet, so importing would lose them.',
+      )
+    }
     const state = await storage.importAll(json)
     failed.current.clear()
     for (const date of [...timers.current.keys()]) cancel(date)

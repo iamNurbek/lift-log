@@ -12,6 +12,7 @@ export default function BackupPanel() {
 
   const upload = async (file: File | undefined) => {
     if (!file) return
+    setMessage(null)
     try {
       await importAll(await file.text())
       setMessage({ ok: true, text: 'Backup restored.' })
@@ -33,7 +34,10 @@ export default function BackupPanel() {
       link.href = url
       link.download = `lift-log-${todayYmd()}.json`
       link.click()
-      URL.revokeObjectURL(url)
+      // Safari can cancel the download if the URL is revoked at once.
+      setTimeout(() => {
+        URL.revokeObjectURL(url)
+      }, 1000)
       setMessage(null)
     } catch (e) {
       setMessage({
