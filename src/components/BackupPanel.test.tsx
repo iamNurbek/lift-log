@@ -86,8 +86,16 @@ describe('BackupPanel', () => {
 
     expect(importAll).toHaveBeenCalledWith('{"version":1,"days":{}}')
     expect((await screen.findByRole('status')).textContent).toBe(
-      'Backup restored.',
+      'Backup restored. The old log was kept in this browser.',
     )
+  })
+
+  it('refuses a file that is too big to be a backup', async () => {
+    const importAll = vi.fn()
+    await pick(importAll, 'x'.repeat(5_000_001))
+
+    expect((await screen.findByRole('alert')).textContent).toContain('too big')
+    expect(importAll).not.toHaveBeenCalled()
   })
 
   it('does not import on the first tap', async () => {

@@ -157,6 +157,14 @@ describe('export and import', () => {
     expect(localStorage.getItem(KEY)).toBe(before)
   })
 
+  it('keeps the log it replaced', async () => {
+    await storage.saveDay(logged)
+    const before = localStorage.getItem(KEY)
+    await storage.importAll(file({ [other.date]: other }))
+
+    expect(localStorage.getItem(`${KEY}:before-import`)).toBe(before)
+  })
+
   it('says so when the file is from a newer version', async () => {
     await expect(storage.importAll('{"version":2,"days":{}}')).rejects.toThrow(
       'newer version of Lift Log',

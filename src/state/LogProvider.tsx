@@ -16,6 +16,15 @@ import { dayReducer, type DayAction } from './reducer'
 
 const SAVE_DELAY = 700
 
+const isFull = (error: unknown) =>
+  error instanceof DOMException && error.name === 'QuotaExceededError'
+
+// Shows a full disk as plain words instead of the browser's own message.
+const plain = (error: unknown) =>
+  isFull(error)
+    ? new Error('Storage is full. Free some space and try again.')
+    : error
+
 type Days = PersistedState['days']
 
 interface Props {
@@ -73,9 +82,10 @@ export function LogProvider({
         report()
       },
       (error: unknown) => {
-        const full =
-          error instanceof DOMException && error.name === 'QuotaExceededError'
-        failed.current.set(date, full ? 'Storage full' : "Couldn't save")
+        failed.current.set(
+          date,
+          isFull(error) ? 'Storage full' : "Couldn't save",
+        )
         report()
       },
     )
@@ -198,7 +208,9 @@ export function LogProvider({
         'Some edits are not saved yet, so the backup would miss them.',
       )
     }
-    return storage.exportAll()
+    return storage.exportAll().catch((error: unknown) => {
+      throw plain(error)
+    })
   }
 
   // Pending edits are written first so a refused file loses nothing.
@@ -209,7 +221,9 @@ export function LogProvider({
         'Some edits are not saved yet, so importing would lose them.',
       )
     }
-    const state = await storage.importAll(json)
+    const state = await storage.importAll(json).catch((error: unknown) => {
+      throw plain(error)
+    })
     failed.current.clear()
     for (const date of [...timers.current.keys()]) cancel(date)
     drafts.clear()

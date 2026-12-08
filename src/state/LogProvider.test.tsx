@@ -295,4 +295,14 @@ describe('LogProvider', () => {
     )
     expect(storage.importAll).not.toHaveBeenCalled()
   })
+
+  it('shows a full disk on import in plain words', async () => {
+    const { log, storage } = await setup()
+    storage.importAll.mockRejectedValue(
+      new DOMException('x', 'QuotaExceededError'),
+    )
+    await expect(act(() => log.current.importAll('{}'))).rejects.toThrow(
+      'Storage is full',
+    )
+  })
 })
