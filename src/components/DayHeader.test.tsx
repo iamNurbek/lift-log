@@ -14,6 +14,7 @@ function setup(date: string, saved: Record<string, DayLog> = {}) {
     view: (d) => saved[d] ?? makeDay(d, WEEKLY_PLAN[weekdayOf(d)]),
     edit: vi.fn(),
     clearDay: vi.fn(),
+    exportAll: vi.fn(),
     status: null,
   }
   render(

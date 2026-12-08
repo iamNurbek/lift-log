@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import AddExercise from './components/AddExercise'
+import BackupPanel from './components/BackupPanel'
 import CardioPanel from './components/CardioPanel'
 import DayHeader from './components/DayHeader'
 import DaySummary from './components/DaySummary'
@@ -46,6 +47,7 @@ function App() {
           <CardioPanel date={selected} />
           <NotesPanel date={selected} />
           <DaySummary date={selected} />
+          <BackupPanel />
         </main>
       </div>
     </LogProvider>

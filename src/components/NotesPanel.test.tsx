@@ -29,6 +29,7 @@ function Harness({
       setDay((current) => dayReducer(current, action))
     },
     clearDay: vi.fn(),
+    exportAll: vi.fn(),
     status: null,
   }
   return (
