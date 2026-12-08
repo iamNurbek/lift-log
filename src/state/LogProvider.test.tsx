@@ -18,6 +18,7 @@ const fakeStorage = (days: Record<string, DayLog> = {}) => ({
   deleteDay: vi.fn<LogStorage['deleteDay']>(() => Promise.resolve()),
   exportAll: vi.fn<LogStorage['exportAll']>(),
   importAll: vi.fn<LogStorage['importAll']>(),
+  previous: vi.fn<LogStorage['previous']>(() => Promise.resolve(null)),
 })
 
 const wait = (ms: number) => act(() => vi.advanceTimersByTimeAsync(ms))
@@ -303,6 +304,21 @@ describe('LogProvider', () => {
     )
     await expect(act(() => log.current.importAll('{}'))).rejects.toThrow(
       'Storage is full',
+    )
+  })
+
+  it('restores the log kept by the last import', async () => {
+    const { log, storage } = await setup()
+    storage.previous.mockResolvedValue('{"old":true}')
+    storage.importAll.mockResolvedValue({ version: 1, days: {} })
+    await act(() => log.current.restorePrevious())
+    expect(storage.importAll).toHaveBeenCalledWith('{"old":true}')
+  })
+
+  it('says so when no earlier log was kept', async () => {
+    const { log } = await setup()
+    await expect(act(() => log.current.restorePrevious())).rejects.toThrow(
+      'No earlier log',
     )
   })
 })

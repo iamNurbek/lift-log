@@ -15,6 +15,8 @@ export interface Log {
   exportAll: () => Promise<string>
   /** Saves pending edits, then replaces everything with the backup file. */
   importAll: (json: string) => Promise<void>
+  /** Swaps back to the log kept by the last import. */
+  restorePrevious: () => Promise<void>
   /** null until something has been edited. */
   status: SaveStatus | null
 }

@@ -10,6 +10,8 @@ export interface LogStorage {
   deleteDay(date: string): Promise<void>
   /** Everything as a JSON string. */
   exportAll(): Promise<string>
+  /** The log as it was before the last import, or null if none. */
+  previous(): Promise<string | null>
   /** Validates the file first, then replaces everything. */
   importAll(json: string): Promise<PersistedState>
 }

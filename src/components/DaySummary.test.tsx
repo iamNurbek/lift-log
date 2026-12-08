@@ -30,6 +30,7 @@ function setup(logged: number, saved = false) {
     clearDay,
     exportAll: vi.fn(),
     importAll: vi.fn(),
+    restorePrevious: vi.fn(),
     status: null,
   }
   render(

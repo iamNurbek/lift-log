@@ -7,7 +7,7 @@ import ConfirmButton from './ConfirmButton'
 const MAX_BACKUP_BYTES = 5_000_000
 
 export default function BackupPanel() {
-  const { exportAll, importAll } = useLog()
+  const { exportAll, importAll, restorePrevious } = useLog()
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(
     null,
   )
@@ -30,6 +30,18 @@ export default function BackupPanel() {
       setMessage({
         ok: false,
         text: e instanceof Error ? e.message : "Couldn't read that file.",
+      })
+    }
+  }
+
+  const restore = async () => {
+    try {
+      await restorePrevious()
+      setMessage({ ok: true, text: 'Previous log restored.' })
+    } catch (e) {
+      setMessage({
+        ok: false,
+        text: e instanceof Error ? e.message : "Couldn't restore.",
       })
     }
   }
@@ -72,6 +84,13 @@ export default function BackupPanel() {
         label="Import backup"
         armedLabel="Replace everything with a file?"
         onConfirm={() => picker.current?.click()}
+      />
+      <ConfirmButton
+        label="Restore previous log"
+        armedLabel="Swap back to the log before the last import?"
+        onConfirm={() => {
+          void restore()
+        }}
       />
       <input
         ref={picker}

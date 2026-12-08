@@ -17,6 +17,7 @@ function setup(day: DayLog) {
     clearDay: vi.fn(),
     exportAll: vi.fn(),
     importAll: vi.fn(),
+    restorePrevious: vi.fn(),
     status: null,
   }
   render(
