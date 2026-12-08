@@ -15,6 +15,7 @@ function setup(date: string, saved: Record<string, DayLog> = {}) {
     edit: vi.fn(),
     clearDay: vi.fn(),
     exportAll: vi.fn(),
+    importAll: vi.fn(),
     status: null,
   }
   render(

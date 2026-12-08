@@ -261,4 +261,28 @@ describe('LogProvider', () => {
     )
     expect(storage.exportAll).not.toHaveBeenCalled()
   })
+
+  it('saves pending edits, then shows the imported days', async () => {
+    const { log, storage, note } = await setup()
+    storage.importAll.mockResolvedValue({
+      version: 1,
+      days: { [TUE]: makeDay(TUE, 'legs') },
+    })
+    note(MON, 'late')
+    await act(() => log.current.importAll('{}'))
+
+    expect(storage.saveDay).toHaveBeenCalledOnce()
+    expect(Object.keys(log.current.days)).toEqual([TUE])
+  })
+
+  it('keeps the current log when the file is refused', async () => {
+    const { log, storage, note } = await setup()
+    storage.importAll.mockRejectedValue(new Error('damaged'))
+    note(MON, 'keep')
+    await expect(act(() => log.current.importAll('x'))).rejects.toThrow(
+      'damaged',
+    )
+
+    expect(log.current.days[MON]?.notes).toBe('keep')
+  })
 })

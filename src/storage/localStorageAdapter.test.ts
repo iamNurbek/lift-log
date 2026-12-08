@@ -142,7 +142,6 @@ describe('export and import', () => {
 
   it.each([
     ['not JSON', '{oops'],
-    ['another version', '{"version":2,"days":{}}'],
     ['one damaged day', file({ [other.date]: other, '2026-11-11': {} })],
     [
       'a repeated exercise id',
@@ -156,6 +155,12 @@ describe('export and import', () => {
       'not a Lift Log backup',
     )
     expect(localStorage.getItem(KEY)).toBe(before)
+  })
+
+  it('says so when the file is from a newer version', async () => {
+    await expect(storage.importAll('{"version":2,"days":{}}')).rejects.toThrow(
+      'newer version of Lift Log',
+    )
   })
 
   it('backs up unreadable stored data before an import replaces it', async () => {

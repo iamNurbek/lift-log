@@ -58,6 +58,9 @@ const change = (edit: (days: Days) => Days) =>
 /** Reads a backup file. Anything short of fully valid is rejected. */
 function readBackup(json: string): Days {
   const raw = parse(json)
+  if (isNewer(raw)) {
+    throw new Error('That backup is from a newer version of Lift Log.')
+  }
   if (!isComplete(raw)) {
     throw new Error('That file is not a Lift Log backup, or it is damaged.')
   }

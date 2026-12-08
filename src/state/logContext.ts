@@ -13,6 +13,8 @@ export interface Log {
   clearDay: (date: string) => void
   /** Saves pending edits, then returns everything as a JSON string. */
   exportAll: () => Promise<string>
+  /** Saves pending edits, then replaces everything with the backup file. */
+  importAll: (json: string) => Promise<void>
   /** null until something has been edited. */
   status: SaveStatus | null
 }

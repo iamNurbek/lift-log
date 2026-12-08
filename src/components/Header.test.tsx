@@ -10,6 +10,7 @@ function renderWith(status: SaveStatus | null) {
     edit: vi.fn(),
     clearDay: vi.fn(),
     exportAll: vi.fn(),
+    importAll: vi.fn(),
     status,
   }
   render(

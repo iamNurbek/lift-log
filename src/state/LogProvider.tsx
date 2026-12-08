@@ -201,8 +201,21 @@ export function LogProvider({
     return storage.exportAll()
   }
 
+  // Pending edits are written first so a refused file loses nothing.
+  const importAll = async (json: string) => {
+    await flushNow()
+    const state = await storage.importAll(json)
+    failed.current.clear()
+    for (const date of [...timers.current.keys()]) cancel(date)
+    drafts.clear()
+    update(state.days)
+    report()
+  }
+
   return (
-    <LogContext value={{ days, view, edit, clearDay, exportAll, status }}>
+    <LogContext
+      value={{ days, view, edit, clearDay, exportAll, importAll, status }}
+    >
       {children}
     </LogContext>
   )

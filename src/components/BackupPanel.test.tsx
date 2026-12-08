@@ -4,13 +4,17 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { LogContext, type Log } from '../state/logContext'
 import BackupPanel from './BackupPanel'
 
-function setup(exportAll: Log['exportAll']) {
+function setup(
+  exportAll: Log['exportAll'] = vi.fn(),
+  importAll: Log['importAll'] = vi.fn(),
+) {
   const log: Log = {
     days: {},
     view: vi.fn(),
     edit: vi.fn(),
     clearDay: vi.fn(),
     exportAll,
+    importAll,
     status: null,
   }
   render(
@@ -56,5 +60,48 @@ describe('BackupPanel', () => {
       'Some of the stored log cannot be read.',
     )
     expect(click).not.toHaveBeenCalled()
+  })
+
+  async function pick(importAll: Log['importAll'], text: string) {
+    setup(undefined, importAll)
+    await userEvent.click(screen.getByRole('button', { name: 'Import backup' }))
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Replace everything with a file?' }),
+    )
+    await userEvent.upload(
+      screen.getByLabelText('Backup file'),
+      new File([text], 'b.json', { type: 'application/json' }),
+    )
+  }
+
+  it('imports the chosen file after a second tap', async () => {
+    const importAll = vi.fn(() => Promise.resolve())
+    await pick(importAll, '{"version":1,"days":{}}')
+
+    expect(importAll).toHaveBeenCalledWith('{"version":1,"days":{}}')
+    expect((await screen.findByRole('status')).textContent).toBe(
+      'Backup restored.',
+    )
+  })
+
+  it('does not import on the first tap', async () => {
+    const importAll = vi.fn()
+    setup(undefined, importAll)
+    await userEvent.click(screen.getByRole('button', { name: 'Import backup' }))
+    expect(importAll).not.toHaveBeenCalled()
+  })
+
+  it('shows the reason a file was refused', async () => {
+    const importAll = vi.fn(() =>
+      Promise.reject(
+        new Error('That backup is from a newer version of Lift Log.'),
+      ),
+    )
+    await pick(importAll, '{"version":2}')
+
+    expect((await screen.findByRole('alert')).textContent).toContain(
+      'newer version',
+    )
+    expect(screen.queryByRole('status')).toBeNull()
   })
 })

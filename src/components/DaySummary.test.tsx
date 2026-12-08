@@ -29,6 +29,7 @@ function setup(logged: number, saved = false) {
     edit: vi.fn(),
     clearDay,
     exportAll: vi.fn(),
+    importAll: vi.fn(),
     status: null,
   }
   render(

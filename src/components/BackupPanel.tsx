@@ -1,10 +1,27 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { todayYmd } from '../domain/dates'
 import { useLog } from '../state/logContext'
+import ConfirmButton from './ConfirmButton'
 
 export default function BackupPanel() {
-  const { exportAll } = useLog()
-  const [error, setError] = useState<string | null>(null)
+  const { exportAll, importAll } = useLog()
+  const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(
+    null,
+  )
+  const picker = useRef<HTMLInputElement>(null)
+
+  const upload = async (file: File | undefined) => {
+    if (!file) return
+    try {
+      await importAll(await file.text())
+      setMessage({ ok: true, text: 'Backup restored.' })
+    } catch (e) {
+      setMessage({
+        ok: false,
+        text: e instanceof Error ? e.message : "Couldn't read that file.",
+      })
+    }
+  }
 
   const download = async () => {
     try {
@@ -17,9 +34,12 @@ export default function BackupPanel() {
       link.download = `lift-log-${todayYmd()}.json`
       link.click()
       URL.revokeObjectURL(url)
-      setError(null)
+      setMessage(null)
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Couldn't export the log.")
+      setMessage({
+        ok: false,
+        text: e instanceof Error ? e.message : "Couldn't export the log.",
+      })
     }
   }
 
@@ -34,9 +54,28 @@ export default function BackupPanel() {
       >
         Export backup
       </button>
-      {error && (
-        <p role="alert" className="text-danger text-[13px]">
-          {error}
+      <ConfirmButton
+        label="Import backup"
+        armedLabel="Replace everything with a file?"
+        onConfirm={() => picker.current?.click()}
+      />
+      <input
+        ref={picker}
+        type="file"
+        accept="application/json,.json"
+        aria-label="Backup file"
+        hidden
+        onChange={(e) => {
+          void upload(e.target.files?.[0])
+          e.target.value = ''
+        }}
+      />
+      {message && (
+        <p
+          role={message.ok ? 'status' : 'alert'}
+          className={`text-[13px] ${message.ok ? 'text-muted' : 'text-danger'}`}
+        >
+          {message.text}
         </p>
       )}
     </div>
