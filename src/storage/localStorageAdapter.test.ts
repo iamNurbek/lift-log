@@ -169,7 +169,7 @@ describe('export and import', () => {
   it('forgets an older previous log when importing into an empty one', async () => {
     await storage.saveDay(logged)
     await storage.importAll(file({ [other.date]: other }))
-    localStorage.removeItem(KEY)
+    await storage.deleteDay(other.date)
     await storage.importAll(file({ [logged.date]: logged }))
 
     expect(await storage.previous()).toBeNull()
