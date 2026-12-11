@@ -23,7 +23,10 @@ export default function ExerciseCard({ date, exercise }: Props) {
   const hint = progressionHint(last, exercise.sets.length, exercise.target)
 
   return (
-    <section className="border-line bg-surface flex flex-col gap-2 rounded-xl border px-3 pt-3 pb-2.5">
+    <section
+      aria-label={exercise.name}
+      className="border-line bg-surface flex flex-col gap-2 rounded-xl border px-3 pt-3 pb-2.5"
+    >
       <div className="flex items-center gap-2">
         <ExerciseName
           name={exercise.name}

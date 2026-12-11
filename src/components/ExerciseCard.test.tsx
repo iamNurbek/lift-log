@@ -64,6 +64,13 @@ function setup(ex: ExerciseLog = exercise, days: Log['days'] = {}) {
 }
 
 describe('ExerciseCard', () => {
+  it('groups the fields under a region named after the exercise', () => {
+    setup()
+    expect(
+      screen.getByRole('region', { name: 'Incline DB press' }),
+    ).toContainElement(screen.getByLabelText('Set 1 weight'))
+  })
+
   it('shows the name, the sets by target pill and one row per set', () => {
     setup()
     expect(screen.getByLabelText(/Exercise name/)).toHaveValue(
