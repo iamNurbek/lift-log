@@ -54,6 +54,10 @@ describe('migrate', () => {
       { ...day, exercises: [{ ...exercise, sets: [{ w: -5, r: 8 }] }] },
     ],
     [
+      'a weight that prints in exponent form',
+      { ...day, exercises: [{ ...exercise, sets: [{ w: 1e21, r: 8 }] }] },
+    ],
+    [
       'reps stored as text',
       { ...day, exercises: [{ ...exercise, sets: [{ w: 5, r: '8' }] }] },
     ],

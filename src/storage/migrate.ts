@@ -1,16 +1,15 @@
 import { SESSIONS } from '../data/templates'
 import { parseYmd } from '../domain/dates'
+import { isAmount } from '../domain/parse'
 import type { DayLog, ExerciseLog, PersistedState } from '../domain/types'
 
 const isObject = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value)
 
-const isAmount = (value: unknown) =>
-  value === null ||
-  (typeof value === 'number' && Number.isFinite(value) && value >= 0)
+const isAmountOrNull = (value: unknown) => value === null || isAmount(value)
 
 const isSet = (value: unknown) =>
-  isObject(value) && isAmount(value.w) && isAmount(value.r)
+  isObject(value) && isAmountOrNull(value.w) && isAmountOrNull(value.r)
 
 const isExercise = (value: unknown): value is ExerciseLog =>
   isObject(value) &&
@@ -24,8 +23,8 @@ const isCardio = (value: unknown) =>
   value === null ||
   (isObject(value) &&
     typeof value.kind === 'string' &&
-    isAmount(value.min) &&
-    isAmount(value.dist))
+    isAmountOrNull(value.min) &&
+    isAmountOrNull(value.dist))
 
 function isDate(value: unknown) {
   if (typeof value !== 'string') return false

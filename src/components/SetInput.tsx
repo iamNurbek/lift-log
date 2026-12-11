@@ -34,8 +34,10 @@ export default function SetInput({
         placeholder={placeholder}
         aria-label={label}
         onChange={(event) => {
-          setText(event.target.value)
-          onChange(parseNumber(event.target.value))
+          // Letters never reach the stored number, so do not show them either.
+          const next = event.target.value.replace(/[^\d.,\s]/g, '')
+          setText(next)
+          onChange(parseNumber(next))
         }}
         className="bg-sunk font-num focus:border-accent focus:bg-surface w-full rounded-lg border border-transparent py-2.5 pr-9 pl-2.5 text-base font-semibold"
       />
