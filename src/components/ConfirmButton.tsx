@@ -32,19 +32,25 @@ export default function ConfirmButton({
   }, [armed])
 
   return (
-    <button
-      ref={ref}
-      type="button"
-      disabled={disabled}
-      onClick={() => {
-        if (armed) {
-          setArmed(false)
-          onConfirm()
-        } else setArmed(true)
-      }}
-      className={`hover:text-ink disabled:hover:text-muted min-h-11 rounded-lg px-3 text-[13px] font-medium disabled:opacity-40 ${armed ? 'text-danger' : 'text-muted'}`}
-    >
-      {armed ? armedLabel : label}
-    </button>
+    <>
+      <button
+        ref={ref}
+        type="button"
+        disabled={disabled}
+        onClick={() => {
+          if (armed) {
+            setArmed(false)
+            onConfirm()
+          } else setArmed(true)
+        }}
+        className={`hover:text-ink disabled:hover:text-muted min-h-11 rounded-lg px-3 text-[13px] font-medium disabled:opacity-40 ${armed ? 'text-danger' : 'text-muted'}`}
+      >
+        {armed ? armedLabel : label}
+      </button>
+      {/* Screen readers do not announce a changed button label on their own. */}
+      <span aria-live="polite" className="sr-only">
+        {armed ? armedLabel : ''}
+      </span>
+    </>
   )
 }

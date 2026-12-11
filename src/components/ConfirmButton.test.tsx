@@ -19,6 +19,14 @@ function setup() {
 }
 
 describe('ConfirmButton', () => {
+  it('announces the armed label to screen readers', async () => {
+    setup()
+    const live = document.querySelector('[aria-live="polite"]')
+    expect(live).toBeEmptyDOMElement()
+    await userEvent.click(screen.getByRole('button', { name: 'Remove' }))
+    expect(live).toHaveTextContent('Tap again to remove')
+  })
+
   it('arms on the first tap and acts on the second', async () => {
     const { onConfirm } = setup()
     await userEvent.click(screen.getByRole('button', { name: 'Remove' }))
