@@ -25,6 +25,10 @@ describe('ConfirmButton', () => {
     expect(live).toBeEmptyDOMElement()
     await userEvent.click(screen.getByRole('button', { name: 'Remove' }))
     expect(live).toHaveTextContent('Tap again to remove')
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Tap again to remove' }),
+    )
+    expect(live).toBeEmptyDOMElement()
   })
 
   it('arms on the first tap and acts on the second', async () => {
