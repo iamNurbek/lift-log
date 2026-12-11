@@ -34,8 +34,19 @@ export default function SetInput({
         placeholder={placeholder}
         aria-label={label}
         onChange={(event) => {
-          setText(event.target.value)
-          onChange(parseNumber(event.target.value))
+          // Ignore a keystroke or paste that could not be saved: letters,
+          // "1e3", "-5" or a number too long to store. A lone separator is
+          // allowed so ".5" can be typed.
+          const next = event.target.value
+          const trimmed = next.trim()
+          if (
+            trimmed !== '' &&
+            !/^[.,]$/.test(trimmed) &&
+            parseNumber(next) === null
+          )
+            return
+          setText(next)
+          onChange(parseNumber(next))
         }}
         className="bg-sunk font-num focus:border-accent focus:bg-surface w-full rounded-lg border border-transparent py-2.5 pr-9 pl-2.5 text-base font-semibold"
       />
