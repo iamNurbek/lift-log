@@ -2,16 +2,16 @@
 
 A phone-first workout log. Pick a day, pick the session you're actually doing, and log weight and reps for every set, with last time's numbers right there to beat.
 
-> Screenshot coming once the UI lands.
+![Lift Log on a phone, showing Monday's Chest & Back A session with two sets logged](docs/screenshots/day-view.png)
 
 **Live demo:** Coming soon
 
-**Status:** in progress. The date, history, reducer and storage logic is built and tested. The interface comes next.
+**Status:** version 1 is built and tested. It is waiting on its first GitHub Pages deploy.
 
 ## Contents
 
 - [Tech stack](#tech-stack)
-- [Planned features](#planned-features)
+- [Features](#features)
 - [Run locally](#run-locally)
 - [What I learned](#what-i-learned)
 - [Challenges I ran into](#challenges-i-ran-into)
@@ -26,9 +26,9 @@ A phone-first workout log. Pick a day, pick the session you're actually doing, a
 | Tests        | Vitest and React Testing Library                      |
 | Code quality | ESLint and Prettier                                   |
 | Storage      | `localStorage` behind an adapter interface            |
-| Automation   | GitHub Actions for CI, Pages deploys planned          |
+| Automation   | GitHub Actions for CI and Pages deploys               |
 
-## Planned features
+## Features
 
 **Logging**
 
