@@ -18,6 +18,7 @@ const isExercise = (value: unknown): value is ExerciseLog =>
   typeof value.name === 'string' &&
   typeof value.target === 'string' &&
   Array.isArray(value.sets) &&
+  value.sets.length > 0 &&
   value.sets.every(isSet)
 
 const isCardio = (value: unknown) =>

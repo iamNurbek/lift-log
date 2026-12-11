@@ -41,7 +41,12 @@ describe('migrate', () => {
     expect(migrate(JSON.parse(JSON.stringify(state)))).toEqual(state)
   })
 
-  const exercise = { id: 'a', name: 'Row', target: '8', sets: [] }
+  const exercise = {
+    id: 'a',
+    name: 'Row',
+    target: '8',
+    sets: [{ w: null, r: null }],
+  }
 
   it.each([
     ['not an object', null],
@@ -52,6 +57,10 @@ describe('migrate', () => {
     [
       'a negative weight',
       { ...day, exercises: [{ ...exercise, sets: [{ w: -5, r: 8 }] }] },
+    ],
+    [
+      'an exercise with no sets',
+      { ...day, exercises: [{ ...exercise, sets: [] }] },
     ],
     [
       'a weight that prints in exponent form',

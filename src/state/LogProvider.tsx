@@ -70,8 +70,8 @@ export function LogProvider({
   }
 
   // Writes whatever the date holds now. A date with no day was cleared.
-  // shortcut: writes to one date are not serialized, so a flush can overlap a
-  // timer write still in flight. Queue them per date before adding a server adapter.
+  // shortcut: writes to one date are not queued. The local adapter writes
+  // synchronously so they cannot overlap; a server adapter needs a queue per date.
   const write = (date: string): Promise<void> => {
     timers.current.delete(date)
     const day = latest.current[date]
