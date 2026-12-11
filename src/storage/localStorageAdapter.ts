@@ -99,7 +99,10 @@ export const localStorageAdapter: LogStorage = {
     // If there is no room for the old log, nothing is replaced.
     await attempt(() => {
       const text = localStorage.getItem(KEY)
-      if (text !== null) localStorage.setItem(BEFORE_IMPORT, text)
+      // An empty log must not leave an older copy behind as "previous".
+      if (text !== null && Object.keys(read().days).length > 0) {
+        localStorage.setItem(BEFORE_IMPORT, text)
+      } else localStorage.removeItem(BEFORE_IMPORT)
     })
     return change(() => imported)
   },
