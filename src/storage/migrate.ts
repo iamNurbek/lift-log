@@ -6,7 +6,8 @@ import type { DayLog, ExerciseLog, PersistedState } from '../domain/types'
 const isObject = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value)
 
-const isAmountOrNull = (value: unknown) => value === null || isAmount(value)
+const isAmountOrNull = (value: unknown): value is number | null =>
+  value === null || isAmount(value)
 
 const isSet = (value: unknown) =>
   isObject(value) && isAmountOrNull(value.w) && isAmountOrNull(value.r)

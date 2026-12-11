@@ -61,6 +61,10 @@ describe('migrate', () => {
       'reps stored as text',
       { ...day, exercises: [{ ...exercise, sets: [{ w: 5, r: '8' }] }] },
     ],
+    [
+      'cardio minutes in exponent form',
+      { ...day, cardio: { kind: 'run', min: 1e-7, dist: null } },
+    ],
     ['cardio without a kind', { ...day, cardio: { min: 1, dist: null } }],
     ['a repeated exercise id', { ...day, exercises: [exercise, exercise] }],
     ['missing notes', { ...day, notes: undefined }],

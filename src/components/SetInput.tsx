@@ -34,8 +34,17 @@ export default function SetInput({
         placeholder={placeholder}
         aria-label={label}
         onChange={(event) => {
-          // Letters never reach the stored number, so do not show them either.
-          const next = event.target.value.replace(/[^\d.,\s]/g, '')
+          // Ignore a keystroke or paste that could not be saved: letters,
+          // "1e3", "-5" or a number too long to store. A lone separator is
+          // allowed so ".5" can be typed.
+          const next = event.target.value
+          const trimmed = next.trim()
+          if (
+            trimmed !== '' &&
+            !/^[.,]$/.test(trimmed) &&
+            parseNumber(next) === null
+          )
+            return
           setText(next)
           onChange(parseNumber(next))
         }}

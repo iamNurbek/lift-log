@@ -20,7 +20,7 @@ describe('SetInput', () => {
     expect(screen.getByLabelText('Weight')).toHaveValue('')
   })
 
-  it('drops letters as they are typed', async () => {
+  it('ignores input that could not be saved', async () => {
     const onChange = vi.fn()
     function Holder() {
       const [value, setValue] = useState<number | null>(null)
@@ -41,5 +41,11 @@ describe('SetInput', () => {
     await userEvent.type(screen.getByLabelText('Weight'), 'a7b2,5')
     expect(screen.getByLabelText('Weight')).toHaveValue('72,5')
     expect(onChange).toHaveBeenLastCalledWith(72.5)
+    await userEvent.clear(screen.getByLabelText('Weight'))
+    await userEvent.paste('1e3')
+    await userEvent.paste('0.0000001')
+    expect(screen.getByLabelText('Weight')).toHaveValue('')
+    await userEvent.type(screen.getByLabelText('Weight'), '.5')
+    expect(screen.getByLabelText('Weight')).toHaveValue('.5')
   })
 })
