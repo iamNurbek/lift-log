@@ -4,9 +4,9 @@ A phone-first workout log. Pick a day, pick the session you're actually doing, a
 
 ![Lift Log on a phone, showing Monday's Chest & Back A session with two sets logged](docs/screenshots/day-view.png)
 
-**Live demo:** Coming soon
+**Live demo:** [iamnurbek.github.io/lift-log](https://iamnurbek.github.io/lift-log/)
 
-**Status:** version 1 is built and tested. It is waiting on its first GitHub Pages deploy.
+**Status:** version 1 is built, tested and live.
 
 ## Contents
 
